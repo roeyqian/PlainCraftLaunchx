@@ -1,0 +1,42 @@
+<!-- Formatted by xaml-lang-formatter at 2026-06-28T17:16:52. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xml:space="preserve">
+
+    <!-- Meta -->
+
+    <sys:String x:Key="Meta.Code">es-ES</sys:String>
+    <sys:String x:Key="Meta.Name">Español (España)</sys:String>
+
+    <!-- Related information -->
+    <sys:String x:Key="Setup.Info.Title">Información relacionada</sys:String>
+    <sys:String x:Key="Setup.Info.Upstream">Origen y derechos de autor</sys:String>
+    <sys:String x:Key="Setup.Info.Sponsor">Apoyar al autor original</sys:String>
+    <sys:String x:Key="Setup.Info.Version">Versión: {0} · Versión del proyecto original: {1}</sys:String>
+    <sys:String x:Key="Setup.Info.Projects">Proyectos y comunidad de origen</sys:String>
+    <sys:String x:Key="Setup.Info.LicenseTexts">Licencias y avisos completos</sys:String>
+    <sys:String x:Key="Setup.Info.LicenseDescription">Estos textos se pueden consultar sin conexión y copiar. Los enlaces a los proyectos y licencias de los componentes de terceros aparecen a continuación.</sys:String>
+    <sys:String x:Key="Setup.Info.Components">Componentes de terceros y derechos de autor</sys:String>
+    <sys:String x:Key="Setup.Info.Services">Servicios y servidores espejo de origen</sys:String>
+    <sys:String x:Key="Setup.Info.Agreement">Acuerdo de usuario y aviso legal</sys:String>
+    <sys:String x:Key="Setup.Info.OriginalProject">Proyecto original</sys:String>
+    <sys:String x:Key="Setup.Info.LegacyProject">Repositorio histórico de la comunidad</sys:String>
+    <sys:String x:Key="Setup.Info.Docs">Documentación del proyecto original</sys:String>
+    <sys:String x:Key="Setup.Info.XamlDocs">Documentación de la página de inicio</sys:String>
+    <sys:String x:Key="Setup.Info.Translation">Plataforma de traducción original</sys:String>
+    <sys:String x:Key="Setup.Info.Feedback">Incidencias del proyecto original</sys:String>
+    <sys:String x:Key="Setup.Info.Discussions">Debates del proyecto original</sys:String>
+    <sys:String x:Key="Setup.Info.Downloads">Versiones del proyecto original</sys:String>
+    <sys:String x:Key="Setup.Info.Website">Sitio del proyecto</sys:String>
+    <sys:String x:Key="Setup.Info.License">Licencia</sys:String>
+    <sys:String x:Key="Setup.Info.UpstreamLicense">Licencia de distribución de PCL y guía de uso del repositorio</sys:String>
+    <sys:String x:Key="Setup.Info.SourceNotices">Avisos de derechos y permisos del código fuente</sys:String>
+    <sys:String x:Key="Setup.Info.Homepage">Página de inicio de la comunidad</sys:String>
+    <sys:String x:Key="Setup.Info.Announcements">Anuncios del proyecto original</sys:String>
+    <sys:String x:Key="Setup.Info.Apache">Apache License 2.0</sys:String>
+    <sys:String x:Key="Setup.Info.OriginalAuthor">Autor original: LTCat (龙腾猫跃)&#xA;Copyright © 龙腾猫跃 2016. All Rights Reserved.&#xA;版权所有 © 成都瓜皮龙科技有限公司。</sys:String>
+    <sys:String x:Key="Setup.Info.Community">Proyecto comunitario de origen: PCL-Community&#xA;Copyright © PCL Community 2025</sys:String>
+    <sys:String x:Key="Setup.Info.Provenance">Plain Craft Launchx (PCL) es un lanzador de Minecraft: Java Edition modificado de forma independiente a partir de Plain Craft Launcher Community Edition. No está afiliado al autor original ni al equipo del proyecto de origen. Para obtener ayuda, contacte con el proveedor de esta versión modificada.</sys:String>
+</ResourceDictionary>

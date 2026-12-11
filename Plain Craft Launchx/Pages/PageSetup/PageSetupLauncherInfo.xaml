@@ -1,0 +1,42 @@
+<local:MyPageRight x:Class="PCL.PageSetupLauncherInfo"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer x:Name="PanBack" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="25,25,25,10">
+            <local:MyCard Title="{DynamicResource Setup.Info.Upstream}" Margin="0,0,0,15">
+                <StackPanel Margin="20,40,20,20">
+                    <TextBlock Text="{DynamicResource Setup.Info.OriginalAuthor}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    <local:MyButton Text="{DynamicResource Setup.Info.Sponsor}" HorizontalAlignment="Left" Margin="0,12,0,16"
+                                    local:CustomEventService.EventType="OpenUrl" local:CustomEventService.EventData="https://ifdian.net/a/LTCat" />
+                    <TextBlock Text="{DynamicResource Setup.Info.Community}" TextWrapping="Wrap" Margin="0,0,0,16" />
+                    <TextBlock Text="Plain Craft Launchx" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBlock x:Name="TextVersion" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <TextBlock Text="{DynamicResource Setup.Info.Provenance}" TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Title="{DynamicResource Setup.Info.Projects}" Margin="0,0,0,15">
+                <StackPanel x:Name="PanProjects" Margin="16,36,16,16" />
+            </local:MyCard>
+            <local:MyCard Title="{DynamicResource Setup.Info.LicenseTexts}" Margin="0,0,0,15">
+                <StackPanel Margin="20,40,20,20">
+                    <TextBlock Text="{DynamicResource Setup.Info.LicenseDescription}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <local:MyComboBox x:Name="ComboLicense" SelectionChanged="ComboLicense_SelectionChanged" Margin="0,0,0,12" />
+                    <TextBox x:Name="TextLicense" IsReadOnly="True" IsReadOnlyCaretVisible="True" TextWrapping="Wrap"
+                             MinHeight="160" MaxHeight="420" VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent"
+                             Foreground="{DynamicResource ColorBrush1}" Padding="0,0,8,0" />
+                    <local:MyButton Text="{DynamicResource Setup.Info.Agreement}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                    local:CustomEventService.EventType="OpenUrl" local:CustomEventService.EventData="https://shimo.im/docs/rGrd8pY8xWkt6ryW" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Title="{DynamicResource Setup.Info.Components}" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+                <StackPanel x:Name="PanComponents" Margin="20,40,20,4" />
+            </local:MyCard>
+            <local:MyCard Title="{DynamicResource Setup.Info.Services}" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+                <StackPanel x:Name="PanServices" Margin="16,36,16,16" />
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>
