@@ -1,0 +1,18 @@
+using System;
+using PCLX.Interface.UI.Animation.Animatable;
+using PCLX.Interface.UI.Animation.ValueProcessor;
+
+namespace PCLX.Interface.UI.Animation.Core;
+
+public readonly struct FromToAnimationFrame<T>(IAnimatable target, T value, T startValue) : IAnimationFrame
+{
+    public IAnimatable Target { get; init; } = target;
+    public T Value { get; init; } = value;
+    public T StartValue { get; init; } = startValue;
+    public Action GetAction()
+    {
+        var target = Target;
+        var absolute = ValueProcessorManager.Add(StartValue, Value);
+        return () => target.SetValue(absolute!);
+    }
+}

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <UseWPF>true</UseWPF>
+        <EnableWindowsTargeting>true</EnableWindowsTargeting>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>14</LangVersion>
+        <Configurations>Debug;CI;Release;Beta</Configurations>
+        <Platforms>AnyCPU;x64;ARM64</Platforms>
+        <EnableDefaultItems>false</EnableDefaultItems>
+        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+        <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+        <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
+        <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+        <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    </PropertyGroup>
+    <PropertyGroup>
+        <AssemblyName>PCLX.Interface</AssemblyName>
+        <RootNamespace>PCL</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <DefineConstants Condition="'$(Configuration)' == 'CI'">$(DefineConstants);DEBUGCI</DefineConstants>
+        <DefineConstants Condition="'$(Configuration)' == 'Release'">$(DefineConstants);RELEASE</DefineConstants>
+        <DefineConstants Condition="'$(Configuration)' == 'Beta'">$(DefineConstants);BETA</DefineConstants>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+        <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+        <PackageReference Include="Wacton.Unicolour" Version="8.0.0" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Dapper" Version="2.1.79" />
+        <PackageReference Include="DotNet.Glob" Version="3.1.3" />
+        <PackageReference Include="Markdig.Wpf" Version="0.5.0.1" />
+        <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.9" />
+        <PackageReference Include="NAudio" Version="2.3.0" />
+        <PackageReference Include="protobuf-net" Version="3.2.56" />
+        <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" />
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="System.Text.Json" />
+        <Using Include="System.Text.Json.Nodes" />
+        <ProjectReference Include="..\PCLX.Core\PCLX.Core.csproj" />
+        <ProjectReference Include="..\PCLX.Minecraft\PCLX.Minecraft.csproj" />
+        <Compile Include="**\*.cs" Exclude="bin\**;obj\**;publish\**;**\*.g.cs" />
+        <Page Include="**\*.xaml" Exclude="bin\**;obj\**;publish\**" />
+        <Resource Include="Images\**" />
+        <Resource Include="Resources\**" Exclude="Resources\**\*.xaml;Resources\Notices\**" />
+        <Resource Include="UI\Assets\*;UI\Assets\Shaders\*.ps;UI\Assets\IconPacks\**\*.svg" />
+    </ItemGroup>
+</Project>

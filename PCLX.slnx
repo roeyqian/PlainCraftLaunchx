@@ -1,0 +1,18 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="CI" />
+    <BuildType Name="Beta" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <Platform Name="AnyCPU" />
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="PCLX.Core\PCLX.Core.csproj" Type="C#" />
+  <Project Path="PCLX.Core.Test\PCLX.Core.Test.csproj" Type="C#">
+    <Build Solution="*|*" Project="false" />
+    </Project>
+    <Project Path="PCLX.App\PCLX.App.csproj" Type="C#" />
+  <Project Path="PCLX.Interface\PCLX.Interface.csproj" Type="C#" />
+  <Project Path="PCLX.Minecraft\PCLX.Minecraft.csproj" Type="C#" />
+</Solution>

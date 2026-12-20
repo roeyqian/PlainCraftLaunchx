@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Plain%20Craft%20Launchx/Images/icon.png" width="128" height="128" alt="Plain Craft Launchx icon">
+  <img src="PCLX.Interface/Images/icon.png" width="128" height="128" alt="Plain Craft Launchx icon">
 </p>
 
 <h1 align="center">Plain Craft Launchx</h1>
@@ -32,29 +32,31 @@
 
 | Resource | Description |
 | --- | --- |
-| [PCL.Core overview](PCL.Core/README.md) | Introduction to the community-maintained launcher core |
-| [Database notes](PCL.Core/App/Database/README.md) | Database implementation documentation |
+| [PCLX.Core overview](PCLX.Core/README.md) | Introduction to the community-maintained launcher core |
+| [Database notes](PCLX.Core/App/Database/README.md) | Database implementation documentation |
 | [Build workflow](.github/workflows/reusable-build.yml) | CI build configuration and environment variables |
-| [Third-party notices](Plain%20Craft%20Launchx/Resources/Notices/SourceNotices.txt) | Attribution and license notices for adapted source files |
+| [Third-party notices](PCLX.Interface/Resources/Notices/SourceNotices.txt) | Attribution and license notices for adapted source files |
 
 ## Project Structure
 
 | Path | Function |
 | --- | --- |
-| `Plain Craft Launchx/` | WPF executable, application startup, pages, controls, launcher modules and bundled resources |
-| `PCL.Core/` | Shared launcher services: Minecraft integration, authentication, Java discovery, configuration, storage, networking and UI foundations |
-| `PCL.Core.Test/` | MSTest tests for core services, Minecraft utilities, storage, networking and UI components |
+| `PCLX.App/` | Executable entry point, host lifecycle services, service composition and application resource loading |
+| `PCLX.Interface/` | WPF pages, controls, animation, themes, progress presentation and presentation adapters |
+| `PCLX.Minecraft/` | Game versions, installation tasks, launch sessions, authentication, Java and instance management |
+| `PCLX.Core/` | Configuration, lifecycle contracts, logging, storage, networking, task processing and shared utilities |
+| `PCLX.Core.Test/` | MSTest tests for core services, Minecraft utilities, storage, networking and UI components |
 | `.github/workflows/` | Build, test and release automation |
-| `temp/build-release.ps1` | Local single-file release publishing and executable replacement script |
+| `scripts/build-release.ps1` | Local single-file release publishing and executable replacement script |
 | `build.cmd` | Windows entry point for the local release script |
 | `global.json` | .NET SDK selection and roll-forward policy |
-| `Plain Craft Launchx.slnx` | Solution containing the application, core and tests |
+| `PCLX.slnx` | Solution containing the application, core and tests |
 
-The application and `PCL.Core.Test` reference `PCL.Core` directly. Configuration accessors, service lifecycles and dependency registrations are ordinary C# source in the core.
+The dependency direction is `App ? Interface + Minecraft + Core`, `Interface ? Minecraft + Core`, and `Minecraft ? Core`. There are no reverse project references. See [ARCHITECTURE.md](ARCHITECTURE.md) for ownership, host-provided resources and the remaining compatibility adapters.
 
-Configuration keys, defaults and storage sources are registered in `PCL.Core/App/Configuration/ConfigService.Registration.cs`; keep these entries in sync with accessors and group scopes in `Config.cs` and `States.cs`. Register configuration observers in `_InitializeObservers`. Lifecycle services implement `ILifecycleService` explicitly and are listed in `App/IoC/LifecycleServiceTypes.cs`, in descending priority order within each state. Register RPC functions with `RpcService.AddFunction` and elevated operations with `PromoteService.AddOperationFunction`.
+Configuration keys, defaults and storage sources are registered in `PCLX.Core/App/Configuration/ConfigService.Registration.cs`; keep these entries in sync with accessors and group scopes in `Config.cs` and `States.cs`. Register configuration observers in `_InitializeObservers`. Lifecycle services implement `ILifecycleService` explicitly. Core services are listed in `PCLX.Core/App/IoC/LifecycleServiceTypes.cs`; application, game and interface services are composed in `PCLX.App/ServiceComposition.cs`, then ordered by lifecycle state and descending priority. Register RPC functions with `RpcService.AddFunction` and elevated operations with `PromoteService.AddOperationFunction`.
 
-`PCL.Core/Build/BuildSecrets.targets` embeds build-time `PCL_*` environment variables as a binary resource when `PCL_WRITE_SECRET` exists. The resource is refreshed when those variables change; it contains no values when the flag is absent. Existing release scripts and CI environment variables continue to work.
+`PCLX.Core/Build/BuildSecrets.targets` embeds build-time `PCL_*` environment variables as a binary resource when `PCL_WRITE_SECRET` exists. The resource is refreshed when those variables change; it contains no values when the flag is absent. Existing release scripts and CI environment variables continue to work.
 
 ## Getting Started
 
@@ -70,9 +72,9 @@ Run the following commands from the repository root in PowerShell.
 #### Build and Run
 
 ```powershell
-dotnet restore "Plain Craft Launchx.slnx"
-dotnet build "Plain Craft Launchx.slnx" -c Debug -p:Platform=x64
-dotnet run --project "Plain Craft Launchx/Plain Craft Launchx.csproj" -c Debug -p:Platform=x64
+dotnet restore "PCLX.slnx"
+dotnet build "PCLX.slnx" -c Debug -p:Platform=x64
+dotnet run --project "PCLX.App/PCLX.App.csproj" -c Debug -p:Platform=x64
 ```
 
 The application and core target `net10.0-windows` with C# 14. The solution defines `Debug`, `CI`, `Release` and `Beta` configurations, with `AnyCPU`, `x64` and `ARM64` platforms.
@@ -82,10 +84,10 @@ The application and core target `net10.0-windows` with C# 14. The solution defin
 To create a self-contained x64 release in `publish/win-x64/`:
 
 ```powershell
-dotnet publish "Plain Craft Launchx/Plain Craft Launchx.csproj" -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishSingleFile=true -o "publish/win-x64"
+dotnet publish "PCLX.App/PCLX.App.csproj" -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishSingleFile=true -o "publish/win-x64"
 ```
 
-The executable is named `Plain Craft Launchx.exe`. For an ARM64 build, use `-p:Platform=ARM64 -r win-arm64` and a separate output directory. Self-contained publishing includes the .NET runtime; it does not include the Java runtime required by Minecraft.
+The executable is named `PCLX.App.exe`. For an ARM64 build, use `-p:Platform=ARM64 -r win-arm64` and a separate output directory. Self-contained publishing includes the .NET runtime; it does not include the Java runtime required by Minecraft.
 
 For the repository's one-click x64 release build:
 
@@ -93,11 +95,11 @@ For the repository's one-click x64 release build:
 .\build.cmd --no-pause
 ```
 
-This wrapper invokes `temp/build-release.ps1`, keeps the published files and build log under `Plain Craft Launchx/publish/one-click/<build-id>/`, and copies the resulting executable to the repository root. If a root executable already exists, the script backs it up under `%USERPROFILE%/.Config/.backup/` before replacing it. Close the running launcher before rebuilding this way.
+This wrapper invokes `scripts/build-release.ps1`, keeps the published files and build log under `PCLX.App/publish/one-click/<build-id>/`, and copies the resulting executable to the repository root. If a root executable already exists, the script backs it up under `%USERPROFILE%/.Config/.backup/` before replacing it. Close the running launcher before rebuilding this way.
 
 #### Online Service Configuration
 
-The source generator supports build-time service settings through environment variables. Set these in the same shell before building or publishing when the corresponding integration is needed:
+The build target supports build-time service settings through environment variables. Set these in the same shell before building or publishing when the corresponding integration is needed:
 
 | Variable | Purpose |
 | --- | --- |
@@ -112,8 +114,8 @@ The CI workflow supplies these values through its environment. The local `build.
 #### Checks
 
 ```powershell
-dotnet build "Plain Craft Launchx.slnx" -c Release -p:Platform=x64
-dotnet test "PCL.Core.Test/PCL.Core.Test.csproj" -c Debug -p:Platform=x64
+dotnet build "PCLX.slnx" -c Release -p:Platform=x64
+dotnet test "PCLX.Core.Test/PCLX.Core.Test.csproj" -c Debug -p:Platform=x64
 ```
 
 The test project is excluded from the solution's default build, so run it explicitly. Tests include configuration validation, cache and storage behavior, hashing, encryption, Minecraft saves, Java discovery, networking and WPF components. Some tests depend on local resources, network access or a Windows desktop environment.
@@ -122,4 +124,4 @@ The test project is excluded from the solution's default build, so run it explic
 
 Plain Craft Launchx is an independent third-party customization based on PCLCE. Credit goes to 龙腾猫跃 for the original Plain Craft Launcher and to PCL Community and its contributors for the community edition and launcher core.
 
-The repository includes [Apache License 2.0](LICENSE), and [PCL.Core](PCL.Core/README.md) identifies Apache 2.0 as its license. It also retains the upstream [PCL distribution license and repository usage guide](Plain%20Craft%20Launchx/LICENCE), plus [source attribution notices](Plain%20Craft%20Launchx/Resources/Notices/SourceNotices.txt) and [component license metadata](Plain%20Craft%20Launchx/metadata.json). Refer to those files for the terms and notices associated with the corresponding code and resources.
+The repository includes [Apache License 2.0](LICENSE), and [PCLX.Core](PCLX.Core/README.md) identifies Apache 2.0 as its license. It also retains the upstream [PCL distribution license and repository usage guide](PCLX.App/LICENCE), plus [source attribution notices](PCLX.Interface/Resources/Notices/SourceNotices.txt) and [component license metadata](PCLX.App/metadata.json). Refer to those files for the terms and notices associated with the corresponding code and resources.

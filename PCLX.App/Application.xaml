@@ -1,0 +1,13 @@
+<ui:LauncherApplication x:Class="PCL.Application"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="clr-namespace:PCL;assembly=PCLX.Interface"
+    ShutdownMode="OnExplicitShutdown">
+    <ui:LauncherApplication.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/PCLX.Interface;component/Resources/ApplicationResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </ui:LauncherApplication.Resources>
+</ui:LauncherApplication>

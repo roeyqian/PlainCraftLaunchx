@@ -92,7 +92,7 @@ jobs:
 
       - name: Rename binaries
         run: |
-          mv "./artifact/Plain Craft Launchx.exe" "PCL_${{ matrix.configuration }}_${{ matrix.architecture }}.exe"
+          mv "./artifact/PCLX.App.exe" "PCL_${{ matrix.configuration }}_${{ matrix.architecture }}.exe"
 
       - name: Sign the binary
         uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
