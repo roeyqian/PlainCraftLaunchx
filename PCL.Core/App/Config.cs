@@ -6,571 +6,1170 @@ namespace PCL.Core.App;
 /// 全局配置类。
 /// </summary>
 // ReSharper disable InconsistentNaming
-public static partial class Config
+public static class Config
 {
     /// <summary>
     /// 系统配置。
     /// </summary>
-    [ConfigGroup("System")] partial class SystemConfigGroup
-    {
-        // /// <summary>
-        // /// 系统缓存目录。
-        // /// </summary>
-        // [ConfigItem<string>("SystemSystemCache", "")] public partial string CacheDirectory { get; set; }
+    public static readonly SystemConfigGroup System = SystemConfigGroup.SINGLE_INSTANCE;
 
+    public sealed class SystemConfigGroup : ConfigGroup
+    {
         /// <summary>
         /// 禁用硬件加速。
         /// </summary>
-        [ConfigItem<bool>("SystemDisableHardwareAcceleration", false)] public partial bool DisableHardwareAcceleration { get; set; }
+        public bool DisableHardwareAcceleration { get => DisableHardwareAccelerationConfig.GetValue(); set => DisableHardwareAccelerationConfig.SetValue(value); }
+        public ConfigItem<bool> DisableHardwareAccelerationConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemDisableHardwareAcceleration"); } = null!;
 
         /// <summary>
         /// 遥测。
         /// </summary>
-        [ConfigItem<bool>("SystemTelemetry", false)] public partial bool Telemetry { get; set; }
+        public bool Telemetry { get => TelemetryConfig.GetValue(); set => TelemetryConfig.SetValue(value); }
+        public ConfigItem<bool> TelemetryConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemTelemetry"); } = null!;
 
         /// <summary>
         /// 实时日志最大行数。
         /// </summary>
-        [ConfigItem<int>("SystemMaxLog", 13)] public partial int MaxGameLog { get; set; }
+        public int MaxGameLog { get => MaxGameLogConfig.GetValue(); set => MaxGameLogConfig.SetValue(value); }
+        public ConfigItem<int> MaxGameLogConfig { get => field ??= ConfigService.GetConfigItem<int>("SystemMaxLog"); } = null!;
 
         /// <summary>
         /// 动画帧率上限。
         /// </summary>
-        [ConfigItem<int>("UiAniFPS", 59)] public partial int AnimationFpsLimit { get; set; }
+        public int AnimationFpsLimit { get => AnimationFpsLimitConfig.GetValue(); set => AnimationFpsLimitConfig.SetValue(value); }
+        public ConfigItem<int> AnimationFpsLimitConfig { get => field ??= ConfigService.GetConfigItem<int>("UiAniFPS"); } = null!;
 
-        [ConfigItem<string>("Profile", "{\"lastUsed\":-1,\"profiles\":[]}", ConfigSource.SharedEncrypt)] public partial string Profiles { get; set; }
+        public string Profiles { get => ProfilesConfig.GetValue(); set => ProfilesConfig.SetValue(value); }
+        public ConfigItem<string> ProfilesConfig { get => field ??= ConfigService.GetConfigItem<string>("Profile"); } = null!;
 
+        public static readonly SystemConfigGroup SINGLE_INSTANCE = new();
+        private SystemConfigGroup()
+        {
+            Scopes = [
+                DisableHardwareAccelerationConfig,
+                TelemetryConfig,
+                MaxGameLogConfig,
+                AnimationFpsLimitConfig,
+                ProfilesConfig
+            ];
+        }
     }
 
     /// <summary>
     /// 网络配置。
     /// </summary>
-    [ConfigGroup("Network")] partial class NetworkConfigGroup
-    {
-        [ConfigItem<bool>("SystemNetEnableDoH", true)] public partial bool EnableDoH { get; set; }
+    public static readonly NetworkConfigGroup Network = NetworkConfigGroup.SINGLE_INSTANCE;
 
-        [ConfigGroup("HttpProxy")] partial class HttpProxyConfigGroup
+    public sealed class NetworkConfigGroup : ConfigGroup
+    {
+        public bool EnableDoH { get => EnableDoHConfig.GetValue(); set => EnableDoHConfig.SetValue(value); }
+        public ConfigItem<bool> EnableDoHConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemNetEnableDoH"); } = null!;
+
+        public readonly HttpProxyConfigGroup HttpProxy = HttpProxyConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class HttpProxyConfigGroup : ConfigGroup
         {
-            [ConfigItem<string>("SystemHttpProxy", "", ConfigSource.SharedEncrypt)] public partial string CustomAddress { get; set; }
-            [ConfigItem<int>("SystemHttpProxyType", 1)] public partial int Type { get; set; }
-            [ConfigItem<string>("SystemHttpProxyCustomUsername", "")] public partial string CustomUsername { get; set; }
-            [ConfigItem<string>("SystemHttpProxyCustomPassword", "")] public partial string CustomPassword { get; set; }
+            public string CustomAddress { get => CustomAddressConfig.GetValue(); set => CustomAddressConfig.SetValue(value); }
+            public ConfigItem<string> CustomAddressConfig { get => field ??= ConfigService.GetConfigItem<string>("SystemHttpProxy"); } = null!;
+
+            public int Type { get => TypeConfig.GetValue(); set => TypeConfig.SetValue(value); }
+            public ConfigItem<int> TypeConfig { get => field ??= ConfigService.GetConfigItem<int>("SystemHttpProxyType"); } = null!;
+
+            public string CustomUsername { get => CustomUsernameConfig.GetValue(); set => CustomUsernameConfig.SetValue(value); }
+            public ConfigItem<string> CustomUsernameConfig { get => field ??= ConfigService.GetConfigItem<string>("SystemHttpProxyCustomUsername"); } = null!;
+
+            public string CustomPassword { get => CustomPasswordConfig.GetValue(); set => CustomPasswordConfig.SetValue(value); }
+            public ConfigItem<string> CustomPasswordConfig { get => field ??= ConfigService.GetConfigItem<string>("SystemHttpProxyCustomPassword"); } = null!;
+
+                public static readonly HttpProxyConfigGroup SINGLE_INSTANCE = new();
+            private HttpProxyConfigGroup()
+            {
+                Scopes = [
+                    CustomAddressConfig,
+                    TypeConfig,
+                    CustomUsernameConfig,
+                    CustomPasswordConfig
+                ];
+            }
+        }
+
+        public static readonly NetworkConfigGroup SINGLE_INSTANCE = new();
+        private NetworkConfigGroup()
+        {
+            Scopes = [
+                EnableDoHConfig,
+                HttpProxy
+            ];
         }
     }
 
     /// <summary>
     /// 调试配置
     /// </summary>
-    [ConfigGroup("Debug")] partial class DebugConfigGroup
+    public static readonly DebugConfigGroup Debug = DebugConfigGroup.SINGLE_INSTANCE;
+
+    public sealed class DebugConfigGroup : ConfigGroup
     {
-        [ConfigItem<bool>("SystemDebugMode", false)] public partial bool Enabled { get; set; }
-        [ConfigItem<int>("SystemDebugAnim", 9)] public partial int AnimationSpeed { get; set; }
-        [ConfigItem<bool>("SystemDebugDelay", false)] public partial bool AddRandomDelay { get; set; }
-        [ConfigItem<bool>("SystemDebugSkipCopy", false)] public partial bool DontCopy { get; set; }
-        [ConfigItem<bool>("SystemDebugAllowRestrictedFeature", false)] public partial bool AllowRestrictedFeature { get; set; }
+        public bool Enabled { get => EnabledConfig.GetValue(); set => EnabledConfig.SetValue(value); }
+        public ConfigItem<bool> EnabledConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemDebugMode"); } = null!;
+
+        public int AnimationSpeed { get => AnimationSpeedConfig.GetValue(); set => AnimationSpeedConfig.SetValue(value); }
+        public ConfigItem<int> AnimationSpeedConfig { get => field ??= ConfigService.GetConfigItem<int>("SystemDebugAnim"); } = null!;
+
+        public bool AddRandomDelay { get => AddRandomDelayConfig.GetValue(); set => AddRandomDelayConfig.SetValue(value); }
+        public ConfigItem<bool> AddRandomDelayConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemDebugDelay"); } = null!;
+
+        public bool DontCopy { get => DontCopyConfig.GetValue(); set => DontCopyConfig.SetValue(value); }
+        public ConfigItem<bool> DontCopyConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemDebugSkipCopy"); } = null!;
+
+        public bool AllowRestrictedFeature { get => AllowRestrictedFeatureConfig.GetValue(); set => AllowRestrictedFeatureConfig.SetValue(value); }
+        public ConfigItem<bool> AllowRestrictedFeatureConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemDebugAllowRestrictedFeature"); } = null!;
+
+        public static readonly DebugConfigGroup SINGLE_INSTANCE = new();
+        private DebugConfigGroup()
+        {
+            Scopes = [
+                EnabledConfig,
+                AnimationSpeedConfig,
+                AddRandomDelayConfig,
+                DontCopyConfig,
+                AllowRestrictedFeatureConfig
+            ];
+        }
     }
 
     /// <summary>
     /// 下载配置。
     /// </summary>
-    [ConfigGroup("Download")] partial class DownloadConfigGroup
+    public static readonly DownloadConfigGroup Download = DownloadConfigGroup.SINGLE_INSTANCE;
+
+    public sealed class DownloadConfigGroup : ConfigGroup
     {
         // 保留原配置键，升级后仍沿用用户已设置的数值（值 + 1 为连接上限）。
-        [ConfigItem<int>("ToolDownloadThread", 63)] public partial int ThreadLimit { get; set; }
-        [ConfigItem<int>("ToolDownloadFileConnection", 7)] public partial int FileConnectionLimit { get; set; }
-        [ConfigItem<int>("ToolDownloadSpeed", 42)] public partial int SpeedLimit { get; set; }
-        [ConfigItem<DownloadHttpMode>("ToolDownloadHttpMode", DownloadHttpMode.Auto)] public partial DownloadHttpMode HttpMode { get; set; }
-        [ConfigItem<int>("ToolDownloadSource", 1)] public partial int FileSource { get; set; }
-        [ConfigItem<int>("ToolDownloadVersion", 1)] public partial int VersionListSource { get; set; }
-        [ConfigItem<bool>("ToolDownloadAutoSelectVersion", true)] public partial bool AutoSelectInstance { get; set; }
-        [ConfigItem<bool>("ToolFixAuthlib", true)] public partial bool FixAuthLib { get; set; }
+
+        public int ThreadLimit { get => ThreadLimitConfig.GetValue(); set => ThreadLimitConfig.SetValue(value); }
+        public ConfigItem<int> ThreadLimitConfig { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadThread"); } = null!;
+
+        public int FileConnectionLimit { get => FileConnectionLimitConfig.GetValue(); set => FileConnectionLimitConfig.SetValue(value); }
+        public ConfigItem<int> FileConnectionLimitConfig { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadFileConnection"); } = null!;
+
+        public int SpeedLimit { get => SpeedLimitConfig.GetValue(); set => SpeedLimitConfig.SetValue(value); }
+        public ConfigItem<int> SpeedLimitConfig { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadSpeed"); } = null!;
+
+        public DownloadHttpMode HttpMode { get => HttpModeConfig.GetValue(); set => HttpModeConfig.SetValue(value); }
+        public ConfigItem<DownloadHttpMode> HttpModeConfig { get => field ??= ConfigService.GetConfigItem<DownloadHttpMode>("ToolDownloadHttpMode"); } = null!;
+
+        public int FileSource { get => FileSourceConfig.GetValue(); set => FileSourceConfig.SetValue(value); }
+        public ConfigItem<int> FileSourceConfig { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadSource"); } = null!;
+
+        public int VersionListSource { get => VersionListSourceConfig.GetValue(); set => VersionListSourceConfig.SetValue(value); }
+        public ConfigItem<int> VersionListSourceConfig { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadVersion"); } = null!;
+
+        public bool AutoSelectInstance { get => AutoSelectInstanceConfig.GetValue(); set => AutoSelectInstanceConfig.SetValue(value); }
+        public ConfigItem<bool> AutoSelectInstanceConfig { get => field ??= ConfigService.GetConfigItem<bool>("ToolDownloadAutoSelectVersion"); } = null!;
+
+        public bool FixAuthLib { get => FixAuthLibConfig.GetValue(); set => FixAuthLibConfig.SetValue(value); }
+        public ConfigItem<bool> FixAuthLibConfig { get => field ??= ConfigService.GetConfigItem<bool>("ToolFixAuthlib"); } = null!;
 
         /// <summary>
         /// 第三方资源配置。
         /// </summary>
-        [ConfigGroup("Comp")] partial class CompConfigGroup
+        public readonly CompConfigGroup Comp = CompConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class CompConfigGroup : ConfigGroup
         {
-            [ConfigItem<int>("ToolDownloadTranslate", 0)] public partial int NameFormatV1 { get; set; }
-            [ConfigItem<int>("ToolDownloadTranslateV2", 1)] public partial int NameFormatV2 { get; set; }
-            [ConfigItem<bool>("ToolDownloadIgnoreQuilt", true)] public partial bool IgnoreQuilt { get; set; }
-            [ConfigItem<bool>("ToolDownloadAutoInstallDependencies", true)] public partial bool AutoInstallDependencies { get; set; }
-            [ConfigItem<bool>("ToolDownloadClipboard", false)] public partial bool ReadClipboard { get; set; }
-            [ConfigItem<int>("ToolDownloadMod", 1)] public partial int CompSourceSolution { get; set; }
-            [ConfigItem<int>("ToolModLocalNameStyle", 0)] public partial int UiCompNameSolution { get; set; }
-            [ConfigItem<int>("ToolDownloadQuickBehavior", 0)] public partial int QuickDownloadBehavior { get; set; }
+            public int NameFormatV1 { get => NameFormatV1Config.GetValue(); set => NameFormatV1Config.SetValue(value); }
+            public ConfigItem<int> NameFormatV1Config { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadTranslate"); } = null!;
+
+            public int NameFormatV2 { get => NameFormatV2Config.GetValue(); set => NameFormatV2Config.SetValue(value); }
+            public ConfigItem<int> NameFormatV2Config { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadTranslateV2"); } = null!;
+
+            public bool IgnoreQuilt { get => IgnoreQuiltConfig.GetValue(); set => IgnoreQuiltConfig.SetValue(value); }
+            public ConfigItem<bool> IgnoreQuiltConfig { get => field ??= ConfigService.GetConfigItem<bool>("ToolDownloadIgnoreQuilt"); } = null!;
+
+            public bool AutoInstallDependencies { get => AutoInstallDependenciesConfig.GetValue(); set => AutoInstallDependenciesConfig.SetValue(value); }
+            public ConfigItem<bool> AutoInstallDependenciesConfig { get => field ??= ConfigService.GetConfigItem<bool>("ToolDownloadAutoInstallDependencies"); } = null!;
+
+            public bool ReadClipboard { get => ReadClipboardConfig.GetValue(); set => ReadClipboardConfig.SetValue(value); }
+            public ConfigItem<bool> ReadClipboardConfig { get => field ??= ConfigService.GetConfigItem<bool>("ToolDownloadClipboard"); } = null!;
+
+            public int CompSourceSolution { get => CompSourceSolutionConfig.GetValue(); set => CompSourceSolutionConfig.SetValue(value); }
+            public ConfigItem<int> CompSourceSolutionConfig { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadMod"); } = null!;
+
+            public int UiCompNameSolution { get => UiCompNameSolutionConfig.GetValue(); set => UiCompNameSolutionConfig.SetValue(value); }
+            public ConfigItem<int> UiCompNameSolutionConfig { get => field ??= ConfigService.GetConfigItem<int>("ToolModLocalNameStyle"); } = null!;
+
+            public int QuickDownloadBehavior { get => QuickDownloadBehaviorConfig.GetValue(); set => QuickDownloadBehaviorConfig.SetValue(value); }
+            public ConfigItem<int> QuickDownloadBehaviorConfig { get => field ??= ConfigService.GetConfigItem<int>("ToolDownloadQuickBehavior"); } = null!;
+
+                public static readonly CompConfigGroup SINGLE_INSTANCE = new();
+            private CompConfigGroup()
+            {
+                Scopes = [
+                    NameFormatV1Config,
+                    NameFormatV2Config,
+                    IgnoreQuiltConfig,
+                    AutoInstallDependenciesConfig,
+                    ReadClipboardConfig,
+                    CompSourceSolutionConfig,
+                    UiCompNameSolutionConfig,
+                    QuickDownloadBehaviorConfig
+                ];
+            }
+        }
+
+        public static readonly DownloadConfigGroup SINGLE_INSTANCE = new();
+        private DownloadConfigGroup()
+        {
+            Scopes = [
+                ThreadLimitConfig,
+                FileConnectionLimitConfig,
+                SpeedLimitConfig,
+                HttpModeConfig,
+                FileSourceConfig,
+                VersionListSourceConfig,
+                AutoSelectInstanceConfig,
+                FixAuthLibConfig,
+                Comp
+            ];
         }
     }
 
     /// <summary>
     /// 工具配置。
     /// </summary>
-    [ConfigGroup("Tool")] partial class ToolConfigGroup
+    public static readonly ToolConfigGroup Tool = ToolConfigGroup.SINGLE_INSTANCE;
+
+    public sealed class ToolConfigGroup : ConfigGroup
     {
-        [ConfigItem<bool>("ToolHelpChinese", true)] public partial bool AutoChangeLanguage { get; set; }
-        // [ConfigItem<int>("ToolUpdateAlpha", 0, ConfigSource.SharedEncrypt)] public partial int Alpha { get; set; }
-        [ConfigItem<bool>("ToolUpdateRelease", false)] public partial bool ReleaseNotification { get; set; }
-        [ConfigItem<bool>("ToolUpdateSnapshot", false)] public partial bool SnapshotNotification { get; set; }
+        public bool AutoChangeLanguage { get => AutoChangeLanguageConfig.GetValue(); set => AutoChangeLanguageConfig.SetValue(value); }
+        public ConfigItem<bool> AutoChangeLanguageConfig { get => field ??= ConfigService.GetConfigItem<bool>("ToolHelpChinese"); } = null!;
+
+        public bool ReleaseNotification { get => ReleaseNotificationConfig.GetValue(); set => ReleaseNotificationConfig.SetValue(value); }
+        public ConfigItem<bool> ReleaseNotificationConfig { get => field ??= ConfigService.GetConfigItem<bool>("ToolUpdateRelease"); } = null!;
+
+        public bool SnapshotNotification { get => SnapshotNotificationConfig.GetValue(); set => SnapshotNotificationConfig.SetValue(value); }
+        public ConfigItem<bool> SnapshotNotificationConfig { get => field ??= ConfigService.GetConfigItem<bool>("ToolUpdateSnapshot"); } = null!;
+
+        public static readonly ToolConfigGroup SINGLE_INSTANCE = new();
+        private ToolConfigGroup()
+        {
+            Scopes = [
+                AutoChangeLanguageConfig,
+                ReleaseNotificationConfig,
+                SnapshotNotificationConfig
+            ];
+        }
     }
 
     /// <summary>
     /// 个性化配置。
     /// </summary>
-    [ConfigGroup("Preference")] partial class PreferenceConfigGroup
+    public static readonly PreferenceConfigGroup Preference = PreferenceConfigGroup.SINGLE_INSTANCE;
+
+    public sealed class PreferenceConfigGroup : ConfigGroup
     {
         /// <summary>
         /// 启动时显示 Logo。
         /// </summary>
-        [ConfigItem<bool>("UiLauncherLogo", true, ConfigSource.Local)] public partial bool ShowStartupLogo { get; set; }
+        public bool ShowStartupLogo { get => ShowStartupLogoConfig.GetValue(); set => ShowStartupLogoConfig.SetValue(value); }
+        public ConfigItem<bool> ShowStartupLogoConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiLauncherLogo"); } = null!;
 
         /// <summary>
         /// 锁定窗口大小。
         /// </summary>
-        [ConfigItem<bool>("UiLockWindowSize", false)] public partial bool LockWindowSize { get; set; }
+        public bool LockWindowSize { get => LockWindowSizeConfig.GetValue(); set => LockWindowSizeConfig.SetValue(value); }
+        public ConfigItem<bool> LockWindowSizeConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiLockWindowSize"); } = null!;
 
         /// <summary>
         /// 在启动游戏时显示你知道吗。
         /// </summary>
-        [ConfigItem<bool>("UiShowLaunchingHint", true, ConfigSource.Local)] public partial bool ShowLaunchingHint { get; set; }
+        public bool ShowLaunchingHint { get => ShowLaunchingHintConfig.GetValue(); set => ShowLaunchingHintConfig.SetValue(value); }
+        public ConfigItem<bool> ShowLaunchingHintConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiShowLaunchingHint"); } = null!;
 
         /// <summary>
         /// 标题内容类型。
         /// </summary>
-        [ConfigItem<LauncherTitleType>("UiLogoType", LauncherTitleType.Default, ConfigSource.Local)] public partial LauncherTitleType WindowTitleType { get; set; }
+        public LauncherTitleType WindowTitleType { get => WindowTitleTypeConfig.GetValue(); set => WindowTitleTypeConfig.SetValue(value); }
+        public ConfigItem<LauncherTitleType> WindowTitleTypeConfig { get => field ??= ConfigService.GetConfigItem<LauncherTitleType>("UiLogoType"); } = null!;
 
         /// <summary>
         /// 窗口标题文本。
         /// </summary>
-        [ConfigItem<string>("UiLogoText", "", ConfigSource.Local)] public partial string WindowTitleCustomText { get; set; }
+        public string WindowTitleCustomText { get => WindowTitleCustomTextConfig.GetValue(); set => WindowTitleCustomTextConfig.SetValue(value); }
+        public ConfigItem<string> WindowTitleCustomTextConfig { get => field ??= ConfigService.GetConfigItem<string>("UiLogoText"); } = null!;
 
         /// <summary>
         /// 导航栏居左。
         /// </summary>
-        [ConfigItem<bool>("UiLogoLeft", false, ConfigSource.Local)] public partial bool TopBarLeftAlign { get; set; }
+        public bool TopBarLeftAlign { get => TopBarLeftAlignConfig.GetValue(); set => TopBarLeftAlignConfig.SetValue(value); }
+        public ConfigItem<bool> TopBarLeftAlignConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiLogoLeft"); } = null!;
 
         /// <summary>
         /// 全局字体。
         /// </summary>
-        [ConfigItem<string>("UiFont", "", ConfigSource.Local)] public partial string Font { get; set; }
+        public string Font { get => FontConfig.GetValue(); set => FontConfig.SetValue(value); }
+        public ConfigItem<string> FontConfig { get => field ??= ConfigService.GetConfigItem<string>("UiFont"); } = null!;
 
         /// <summary>
         /// MOTD 字体。
         /// </summary>
-        [ConfigItem<string>("UiMotdFont", "", ConfigSource.Local)] public partial string MotdFont { get; set; }
+        public string MotdFont { get => MotdFontConfig.GetValue(); set => MotdFontConfig.SetValue(value); }
+        public ConfigItem<string> MotdFontConfig { get => field ??= ConfigService.GetConfigItem<string>("UiMotdFont"); } = null!;
 
         /// <summary>
         /// 详细实例分类。
         /// </summary>
-        [ConfigItem<bool>("DetailedInstanceClassification", false, ConfigSource.Local)] public partial bool DetailedInstanceClassification {  get; set; }
+        public bool DetailedInstanceClassification { get => DetailedInstanceClassificationConfig.GetValue(); set => DetailedInstanceClassificationConfig.SetValue(value); }
+        public ConfigItem<bool> DetailedInstanceClassificationConfig { get => field ??= ConfigService.GetConfigItem<bool>("DetailedInstanceClassification"); } = null!;
 
         /// <summary>
         /// 本地化配置。
         /// </summary>
-        [ConfigGroup("Localization", ConfigSource.Local)] partial class LocalizationConfigGroup
+        public readonly LocalizationConfigGroup Localization = LocalizationConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class LocalizationConfigGroup : ConfigGroup
         {
             /// <summary>
             /// UI 语言。auto 表示跟随系统语言。
             /// </summary>
-            [ConfigItem<string>("UiLanguage", "auto")] public partial string Language { get; set; }
+            public string Language { get => LanguageConfig.GetValue(); set => LanguageConfig.SetValue(value); }
+            public ConfigItem<string> LanguageConfig { get => field ??= ConfigService.GetConfigItem<string>("UiLanguage"); } = null!;
 
             /// <summary>
             /// UI 展示格式所使用的区域性。auto 表示跟随系统区域格式。
             /// </summary>
-            [ConfigItem<string>("UiFormatCulture", "auto")] public partial string FormatCulture { get; set; }
+            public string FormatCulture { get => FormatCultureConfig.GetValue(); set => FormatCultureConfig.SetValue(value); }
+            public ConfigItem<string> FormatCultureConfig { get => field ??= ConfigService.GetConfigItem<string>("UiFormatCulture"); } = null!;
 
             /// <summary>
             /// 区域覆盖。auto 表示自动判断。
             /// </summary>
-            [ConfigItem<string>("UiRegion", "auto")] public partial string Region { get; set; }
+            public string Region { get => RegionConfig.GetValue(); set => RegionConfig.SetValue(value); }
+            public ConfigItem<string> RegionConfig { get => field ??= ConfigService.GetConfigItem<string>("UiRegion"); } = null!;
+
+                public static readonly LocalizationConfigGroup SINGLE_INSTANCE = new();
+            private LocalizationConfigGroup()
+            {
+                Scopes = [
+                    LanguageConfig,
+                    FormatCultureConfig,
+                    RegionConfig
+                ];
+            }
         }
 
         /// <summary>
         /// 界面主题配置。
         /// </summary>
-        [ConfigGroup("Theme")] partial class ThemeConfigGroup
+        public readonly ThemeConfigGroup Theme = ThemeConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class ThemeConfigGroup : ConfigGroup
         {
             /// <summary>
             /// 配色主题模式。
             /// </summary>
-            [ConfigItem<ColorMode>("UiDarkMode", ColorMode.System)] public partial ColorMode ColorMode { get; set; }
+            public ColorMode ColorMode { get => ColorModeConfig.GetValue(); set => ColorModeConfig.SetValue(value); }
+            public ConfigItem<ColorMode> ColorModeConfig { get => field ??= ConfigService.GetConfigItem<ColorMode>("UiDarkMode"); } = null!;
 
             /// <summary>
             /// 暗色配色主题。
             /// </summary>
-            [ConfigItem<ColorTheme>("UiDarkColor", ColorTheme.ClearSkyBlue)] public partial ColorTheme DarkColor { get; set; }
+            public ColorTheme DarkColor { get => DarkColorConfig.GetValue(); set => DarkColorConfig.SetValue(value); }
+            public ConfigItem<ColorTheme> DarkColorConfig { get => field ??= ConfigService.GetConfigItem<ColorTheme>("UiDarkColor"); } = null!;
 
             /// <summary>
             /// 亮色配色主题。
             /// </summary>
-            [ConfigItem<ColorTheme>("UiLightColor", ColorTheme.ClearSkyBlue)] public partial ColorTheme LightColor { get; set; }
+            public ColorTheme LightColor { get => LightColorConfig.GetValue(); set => LightColorConfig.SetValue(value); }
+            public ConfigItem<ColorTheme> LightColorConfig { get => field ??= ConfigService.GetConfigItem<ColorTheme>("UiLightColor"); } = null!;
 
             /// <summary>
             /// 窗口透明度。
             /// </summary>
-            [ConfigItem<int>("UiLauncherTransparent", 600, ConfigSource.Local)] public partial int WindowOpacity { get; set; }
+            public int WindowOpacity { get => WindowOpacityConfig.GetValue(); set => WindowOpacityConfig.SetValue(value); }
+            public ConfigItem<int> WindowOpacityConfig { get => field ??= ConfigService.GetConfigItem<int>("UiLauncherTransparent"); } = null!;
 
             /// <summary>
             /// 自定义主题：色相 (H)。
             /// </summary>
-            [ConfigItem<int>("UiLauncherHue", 180, ConfigSource.Local)] public partial int WindowHue { get; set; }
+            public int WindowHue { get => WindowHueConfig.GetValue(); set => WindowHueConfig.SetValue(value); }
+            public ConfigItem<int> WindowHueConfig { get => field ??= ConfigService.GetConfigItem<int>("UiLauncherHue"); } = null!;
 
             /// <summary>
             /// 自定义主题：饱和度 (S)。
             /// </summary>
-            [ConfigItem<int>("UiLauncherSat", 80, ConfigSource.Local)] public partial int WindowSat { get; set; }
+            public int WindowSat { get => WindowSatConfig.GetValue(); set => WindowSatConfig.SetValue(value); }
+            public ConfigItem<int> WindowSatConfig { get => field ??= ConfigService.GetConfigItem<int>("UiLauncherSat"); } = null!;
 
             /// <summary>
             /// 自定义主题：明度 (L)。
             /// </summary>
-            [ConfigItem<int>("UiLauncherLight", 20, ConfigSource.Local)] public partial int WindowLight { get; set; }
+            public int WindowLight { get => WindowLightConfig.GetValue(); set => WindowLightConfig.SetValue(value); }
+            public ConfigItem<int> WindowLightConfig { get => field ??= ConfigService.GetConfigItem<int>("UiLauncherLight"); } = null!;
 
             /// <summary>
             /// 自定义主题：色相渐变。
             /// </summary>
-            [ConfigItem<int>("UiLauncherDelta", 90, ConfigSource.Local)] public partial int WindowDelta { get; set; }
+            public int WindowDelta { get => WindowDeltaConfig.GetValue(); set => WindowDeltaConfig.SetValue(value); }
+            public ConfigItem<int> WindowDeltaConfig { get => field ??= ConfigService.GetConfigItem<int>("UiLauncherDelta"); } = null!;
 
             /// <summary>
             /// 传说中的主题选择，但是没卵用。
             /// </summary>
-            [ConfigItem<int>("UiLauncherTheme", 0, ConfigSource.Local)] public partial int ThemeSelected { get; set; }
+            public int ThemeSelected { get => ThemeSelectedConfig.GetValue(); set => ThemeSelectedConfig.SetValue(value); }
+            public ConfigItem<int> ThemeSelectedConfig { get => field ??= ConfigService.GetConfigItem<int>("UiLauncherTheme"); } = null!;
+
+                public static readonly ThemeConfigGroup SINGLE_INSTANCE = new();
+            private ThemeConfigGroup()
+            {
+                Scopes = [
+                    ColorModeConfig,
+                    DarkColorConfig,
+                    LightColorConfig,
+                    WindowOpacityConfig,
+                    WindowHueConfig,
+                    WindowSatConfig,
+                    WindowLightConfig,
+                    WindowDeltaConfig,
+                    ThemeSelectedConfig
+                ];
+            }
         }
 
         /// <summary>
         /// 背景内容。
         /// </summary>
-        [ConfigGroup("Background")] partial class BackgroundConfigGroup
+        public readonly BackgroundConfigGroup Background = BackgroundConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class BackgroundConfigGroup : ConfigGroup
         {
             /// <summary>
             /// 彩色底部填充。
             /// </summary>
-            [ConfigItem<bool>("UiBackgroundColorful", true, ConfigSource.Local)] public partial bool BackgroundColorful { get; set; }
+            public bool BackgroundColorful { get => BackgroundColorfulConfig.GetValue(); set => BackgroundColorfulConfig.SetValue(value); }
+            public ConfigItem<bool> BackgroundColorfulConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiBackgroundColorful"); } = null!;
 
             /// <summary>
             /// 透明度。
             /// </summary>
-            [ConfigItem<int>("UiBackgroundOpacity", 1000, ConfigSource.Local)] public partial int WallpaperOpacity { get; set; }
+            public int WallpaperOpacity { get => WallpaperOpacityConfig.GetValue(); set => WallpaperOpacityConfig.SetValue(value); }
+            public ConfigItem<int> WallpaperOpacityConfig { get => field ??= ConfigService.GetConfigItem<int>("UiBackgroundOpacity"); } = null!;
 
             /// <summary>
             /// 旋转。
             /// </summary>
-            [ConfigItem<int>("UiBackgroundCarousel", 1000, ConfigSource.Local)] public partial int WallpaperCarousel { get; set; }
+            public int WallpaperCarousel { get => WallpaperCarouselConfig.GetValue(); set => WallpaperCarouselConfig.SetValue(value); }
+            public ConfigItem<int> WallpaperCarouselConfig { get => field ??= ConfigService.GetConfigItem<int>("UiBackgroundCarousel"); } = null!;
 
             /// <summary>
             /// 模糊遮罩。
             /// </summary>
-            [ConfigItem<int>("UiBackgroundBlur", 0, ConfigSource.Local)] public partial int WallpaperBlurRadius { get; set; }
+            public int WallpaperBlurRadius { get => WallpaperBlurRadiusConfig.GetValue(); set => WallpaperBlurRadiusConfig.SetValue(value); }
+            public ConfigItem<int> WallpaperBlurRadiusConfig { get => field ??= ConfigService.GetConfigItem<int>("UiBackgroundBlur"); } = null!;
 
             /// <summary>
             /// 内容裁剪模式。
             /// </summary>
-            [ConfigItem<int>("UiBackgroundSuit", 0, ConfigSource.Local)] public partial int WallpaperSuitMode { get; set; }
+            public int WallpaperSuitMode { get => WallpaperSuitModeConfig.GetValue(); set => WallpaperSuitModeConfig.SetValue(value); }
+            public ConfigItem<int> WallpaperSuitModeConfig { get => field ??= ConfigService.GetConfigItem<int>("UiBackgroundSuit"); } = null!;
 
             /// <summary>
             /// 视频自动暂停。
             /// </summary>
-            [ConfigItem<bool>("UiAutoPauseVideo", true, ConfigSource.Local)] public partial bool AutoPauseVideo { get; set; }
+            public bool AutoPauseVideo { get => AutoPauseVideoConfig.GetValue(); set => AutoPauseVideoConfig.SetValue(value); }
+            public ConfigItem<bool> AutoPauseVideoConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiAutoPauseVideo"); } = null!;
+
+                public static readonly BackgroundConfigGroup SINGLE_INSTANCE = new();
+            private BackgroundConfigGroup()
+            {
+                Scopes = [
+                    BackgroundColorfulConfig,
+                    WallpaperOpacityConfig,
+                    WallpaperCarouselConfig,
+                    WallpaperBlurRadiusConfig,
+                    WallpaperSuitModeConfig,
+                    AutoPauseVideoConfig
+                ];
+            }
         }
 
         /// <summary>
         /// 高级材质。
         /// </summary>
-        [ConfigGroup("Blur")] partial class BlurConfigGroup
+        public readonly BlurConfigGroup Blur = BlurConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class BlurConfigGroup : ConfigGroup
         {
             /// <summary>
             /// 是否启用。
             /// </summary>
-            [ConfigItem<bool>("UiBlur", false, ConfigSource.Local)] public partial bool IsEnabled { get; set; }
+            public bool IsEnabled { get => IsEnabledConfig.GetValue(); set => IsEnabledConfig.SetValue(value); }
+            public ConfigItem<bool> IsEnabledConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiBlur"); } = null!;
 
             /// <summary>
             /// 模糊半径。
             /// </summary>
-            [ConfigItem<int>("UiBlurValue", 16, ConfigSource.Local)] public partial int Radius { get; set; }
+            public int Radius { get => RadiusConfig.GetValue(); set => RadiusConfig.SetValue(value); }
+            public ConfigItem<int> RadiusConfig { get => field ??= ConfigService.GetConfigItem<int>("UiBlurValue"); } = null!;
 
             /// <summary>
             /// 采样率。
             /// </summary>
-            [ConfigItem<int>("UiBlurSamplingRate", 70, ConfigSource.Local)] public partial int SamplingRate { get; set; }
+            public int SamplingRate { get => SamplingRateConfig.GetValue(); set => SamplingRateConfig.SetValue(value); }
+            public ConfigItem<int> SamplingRateConfig { get => field ??= ConfigService.GetConfigItem<int>("UiBlurSamplingRate"); } = null!;
 
             /// <summary>
             /// 模糊方法。
             /// </summary>
-            [ConfigItem<int>("UiBlurType", 0, ConfigSource.Local)] public partial int KernelType { get; set; }
+            public int KernelType { get => KernelTypeConfig.GetValue(); set => KernelTypeConfig.SetValue(value); }
+            public ConfigItem<int> KernelTypeConfig { get => field ??= ConfigService.GetConfigItem<int>("UiBlurType"); } = null!;
+
+                public static readonly BlurConfigGroup SINGLE_INSTANCE = new();
+            private BlurConfigGroup()
+            {
+                Scopes = [
+                    IsEnabledConfig,
+                    RadiusConfig,
+                    SamplingRateConfig,
+                    KernelTypeConfig
+                ];
+            }
         }
 
         /// <summary>
         /// 自定义主页。
         /// </summary>
-        [ConfigGroup("Homepage")] partial class HomepageConfigGroup
+        public readonly HomepageConfigGroup Homepage = HomepageConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class HomepageConfigGroup : ConfigGroup
         {
             /// <summary>
             /// 主页来源类型。
             /// </summary>
-            [ConfigItem<int>("UiCustomType", 0, ConfigSource.Local)] public partial int Type { get; set; }
+            public int Type { get => TypeConfig.GetValue(); set => TypeConfig.SetValue(value); }
+            public ConfigItem<int> TypeConfig { get => field ??= ConfigService.GetConfigItem<int>("UiCustomType"); } = null!;
 
             /// <summary>
             /// 预设选项。
             /// </summary>
-            [ConfigItem<int>("UiCustomPreset", 0, ConfigSource.Local)] public partial int SelectedPreset { get; set; }
+            public int SelectedPreset { get => SelectedPresetConfig.GetValue(); set => SelectedPresetConfig.SetValue(value); }
+            public ConfigItem<int> SelectedPresetConfig { get => field ??= ConfigService.GetConfigItem<int>("UiCustomPreset"); } = null!;
 
             /// <summary>
             /// 自定义 URL。
             /// </summary>
-            [ConfigItem<string>("UiCustomNet", "", ConfigSource.Local)] public partial string CustomUrl { get; set; }
+            public string CustomUrl { get => CustomUrlConfig.GetValue(); set => CustomUrlConfig.SetValue(value); }
+            public ConfigItem<string> CustomUrlConfig { get => field ??= ConfigService.GetConfigItem<string>("UiCustomNet"); } = null!;
+
+                public static readonly HomepageConfigGroup SINGLE_INSTANCE = new();
+            private HomepageConfigGroup()
+            {
+                Scopes = [
+                    TypeConfig,
+                    SelectedPresetConfig,
+                    CustomUrlConfig
+                ];
+            }
         }
 
         /// <summary>
         /// 背景音乐。
         /// </summary>
-        [ConfigGroup("Music")] partial class MusicConfigGroup
+        public readonly MusicConfigGroup Music = MusicConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class MusicConfigGroup : ConfigGroup
         {
             /// <summary>
             /// 音量。
             /// </summary>
-            [ConfigItem<int>("UiMusicVolume", 500, ConfigSource.Local)] public partial int Volume { get; set; }
+            public int Volume { get => VolumeConfig.GetValue(); set => VolumeConfig.SetValue(value); }
+            public ConfigItem<int> VolumeConfig { get => field ??= ConfigService.GetConfigItem<int>("UiMusicVolume"); } = null!;
 
             /// <summary>
             /// 启动游戏后自动暂停。
             /// </summary>
-            [ConfigItem<bool>("UiMusicStop", false, ConfigSource.Local)] public partial bool StopInGame { get; set; }
+            public bool StopInGame { get => StopInGameConfig.GetValue(); set => StopInGameConfig.SetValue(value); }
+            public ConfigItem<bool> StopInGameConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiMusicStop"); } = null!;
 
             /// <summary>
             /// 启动游戏后自动开始播放。
             /// </summary>
-            [ConfigItem<bool>("UiMusicStart", false, ConfigSource.Local)] public partial bool StartInGame { get; set; }
+            public bool StartInGame { get => StartInGameConfig.GetValue(); set => StartInGameConfig.SetValue(value); }
+            public ConfigItem<bool> StartInGameConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiMusicStart"); } = null!;
 
             /// <summary>
             /// 自动开始播放。
             /// </summary>
-            [ConfigItem<bool>("UiMusicAuto", true, ConfigSource.Local)] public partial bool StartOnStartup { get; set; }
+            public bool StartOnStartup { get => StartOnStartupConfig.GetValue(); set => StartOnStartupConfig.SetValue(value); }
+            public ConfigItem<bool> StartOnStartupConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiMusicAuto"); } = null!;
 
             /// <summary>
             /// 随机播放。
             /// </summary>
-            [ConfigItem<bool>("UiMusicRandom", true, ConfigSource.Local)] public partial bool ShufflePlayback { get; set; }
+            public bool ShufflePlayback { get => ShufflePlaybackConfig.GetValue(); set => ShufflePlaybackConfig.SetValue(value); }
+            public ConfigItem<bool> ShufflePlaybackConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiMusicRandom"); } = null!;
 
             /// <summary>
             /// 启用 SMTC。
             /// </summary>
-            [ConfigItem<bool>("UiMusicSMTC", true, ConfigSource.Local)] public partial bool EnableSMTC { get; set; }
+            public bool EnableSMTC { get => EnableSMTCConfig.GetValue(); set => EnableSMTCConfig.SetValue(value); }
+            public ConfigItem<bool> EnableSMTCConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiMusicSMTC"); } = null!;
+
+                public static readonly MusicConfigGroup SINGLE_INSTANCE = new();
+            private MusicConfigGroup()
+            {
+                Scopes = [
+                    VolumeConfig,
+                    StopInGameConfig,
+                    StartInGameConfig,
+                    StartOnStartupConfig,
+                    ShufflePlaybackConfig,
+                    EnableSMTCConfig
+                ];
+            }
         }
 
         /// <summary>
         /// 功能隐藏。
         /// </summary>
-        [ConfigGroup("Hide")]
-        partial class HideConfigGroup
+        public readonly HideConfigGroup Hide = HideConfigGroup.SINGLE_INSTANCE;
+
+        public sealed class HideConfigGroup : ConfigGroup
         {
             // 主页面
-            [ConfigItem<bool>("UiHiddenPageDownload", false, ConfigSource.Local)] public partial bool PageDownload { get; set; }
-            [ConfigItem<bool>("UiHiddenPageSetup", false, ConfigSource.Local)] public partial bool PageSetup { get; set; }
-            [ConfigItem<bool>("UiHiddenPageTools", false, ConfigSource.Local)] public partial bool PageTools { get; set; }
+
+            public bool PageDownload { get => PageDownloadConfig.GetValue(); set => PageDownloadConfig.SetValue(value); }
+            public ConfigItem<bool> PageDownloadConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenPageDownload"); } = null!;
+
+            public bool PageSetup { get => PageSetupConfig.GetValue(); set => PageSetupConfig.SetValue(value); }
+            public ConfigItem<bool> PageSetupConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenPageSetup"); } = null!;
+
+            public bool PageTools { get => PageToolsConfig.GetValue(); set => PageToolsConfig.SetValue(value); }
+            public ConfigItem<bool> PageToolsConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenPageTools"); } = null!;
 
             // 子页面 设置
-            [ConfigItem<bool>("UiHiddenSetupLaunch", false, ConfigSource.Local)] public partial bool SetupLaunch { get; set; }
-            [ConfigItem<bool>("UiHiddenSetupUi", false, ConfigSource.Local)] public partial bool SetupUi { get; set; }
-            [ConfigItem<bool>("UiHiddenSetupLauncherLanguage", false, ConfigSource.Local)] public partial bool SetupLauncherLanguage { get; set; }
-            [ConfigItem<bool>("UiHiddenSetupLauncherMisc", false, ConfigSource.Local)] public partial bool SetupLauncherMisc { get; set; }
-            [ConfigItem<bool>("UiHiddenSetupGameManage", false, ConfigSource.Local)] public partial bool SetupGameManage { get; set; }
-            [ConfigItem<bool>("UiHiddenSetupJava", false, ConfigSource.Local)] public partial bool SetupJava { get; set; }
-            [ConfigItem<bool>("UiHiddenSetupLog", false, ConfigSource.Local)] public partial bool SetupLog { get; set; } // 修正名称
+
+            public bool SetupLaunch { get => SetupLaunchConfig.GetValue(); set => SetupLaunchConfig.SetValue(value); }
+            public ConfigItem<bool> SetupLaunchConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenSetupLaunch"); } = null!;
+
+            public bool SetupUi { get => SetupUiConfig.GetValue(); set => SetupUiConfig.SetValue(value); }
+            public ConfigItem<bool> SetupUiConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenSetupUi"); } = null!;
+
+            public bool SetupLauncherLanguage { get => SetupLauncherLanguageConfig.GetValue(); set => SetupLauncherLanguageConfig.SetValue(value); }
+            public ConfigItem<bool> SetupLauncherLanguageConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenSetupLauncherLanguage"); } = null!;
+
+            public bool SetupLauncherMisc { get => SetupLauncherMiscConfig.GetValue(); set => SetupLauncherMiscConfig.SetValue(value); }
+            public ConfigItem<bool> SetupLauncherMiscConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenSetupLauncherMisc"); } = null!;
+
+            public bool SetupGameManage { get => SetupGameManageConfig.GetValue(); set => SetupGameManageConfig.SetValue(value); }
+            public ConfigItem<bool> SetupGameManageConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenSetupGameManage"); } = null!;
+
+            public bool SetupJava { get => SetupJavaConfig.GetValue(); set => SetupJavaConfig.SetValue(value); }
+            public ConfigItem<bool> SetupJavaConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenSetupJava"); } = null!;
+
+            public bool SetupLog { get => SetupLogConfig.GetValue(); set => SetupLogConfig.SetValue(value); }
+            public ConfigItem<bool> SetupLogConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenSetupLog"); } = null!; // 修正名称
 
             // 子页面 工具
-            [ConfigItem<bool>("UiHiddenToolsTest", false, ConfigSource.Local)] public partial bool ToolsTest { get; set; } // 新增
+
+            public bool ToolsTest { get => ToolsTestConfig.GetValue(); set => ToolsTestConfig.SetValue(value); }
+            public ConfigItem<bool> ToolsTestConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenToolsTest"); } = null!; // 新增
 
             // 子页面 实例设置
-            [ConfigItem<bool>("UiHiddenVersionEdit", false, ConfigSource.Local)] public partial bool InstanceEdit { get; set; }
-            [ConfigItem<bool>("UiHiddenVersionExport", false, ConfigSource.Local)] public partial bool InstanceExport { get; set; }
-            [ConfigItem<bool>("UiHiddenVersionSave", false, ConfigSource.Local)] public partial bool InstanceSave { get; set; }
-            [ConfigItem<bool>("UiHiddenVersionScreenshot", false, ConfigSource.Local)] public partial bool InstanceScreenshot { get; set; }
-            [ConfigItem<bool>("UiHiddenVersionMod", false, ConfigSource.Local)] public partial bool InstanceMod { get; set; }
-            [ConfigItem<bool>("UiHiddenVersionResourcePack", false, ConfigSource.Local)] public partial bool InstanceResourcePack { get; set; }
-            [ConfigItem<bool>("UiHiddenVersionShader", false, ConfigSource.Local)] public partial bool InstanceShader { get; set; }
-            [ConfigItem<bool>("UiHiddenVersionSchematic", false, ConfigSource.Local)] public partial bool InstanceSchematic { get; set; }
-            [ConfigItem<bool>("UiHiddenVersionServer", false, ConfigSource.Local)] public partial bool InstanceServer { get; set; }
+
+            public bool InstanceEdit { get => InstanceEditConfig.GetValue(); set => InstanceEditConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceEditConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionEdit"); } = null!;
+
+            public bool InstanceExport { get => InstanceExportConfig.GetValue(); set => InstanceExportConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceExportConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionExport"); } = null!;
+
+            public bool InstanceSave { get => InstanceSaveConfig.GetValue(); set => InstanceSaveConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceSaveConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionSave"); } = null!;
+
+            public bool InstanceScreenshot { get => InstanceScreenshotConfig.GetValue(); set => InstanceScreenshotConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceScreenshotConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionScreenshot"); } = null!;
+
+            public bool InstanceMod { get => InstanceModConfig.GetValue(); set => InstanceModConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceModConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionMod"); } = null!;
+
+            public bool InstanceResourcePack { get => InstanceResourcePackConfig.GetValue(); set => InstanceResourcePackConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceResourcePackConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionResourcePack"); } = null!;
+
+            public bool InstanceShader { get => InstanceShaderConfig.GetValue(); set => InstanceShaderConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceShaderConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionShader"); } = null!;
+
+            public bool InstanceSchematic { get => InstanceSchematicConfig.GetValue(); set => InstanceSchematicConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceSchematicConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionSchematic"); } = null!;
+
+            public bool InstanceServer { get => InstanceServerConfig.GetValue(); set => InstanceServerConfig.SetValue(value); }
+            public ConfigItem<bool> InstanceServerConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenVersionServer"); } = null!;
 
             // 特定功能
-            [ConfigItem<bool>("UiHiddenFunctionSelect", false, ConfigSource.Local)] public partial bool FunctionSelect { get; set; }
-            [ConfigItem<bool>("UiHiddenFunctionModUpdate", false, ConfigSource.Local)] public partial bool FunctionModUpdate { get; set; }
-            [ConfigItem<bool>("UiHiddenFunctionHidden", false, ConfigSource.Local)] public partial bool FunctionHidden { get; set; }
+
+            public bool FunctionSelect { get => FunctionSelectConfig.GetValue(); set => FunctionSelectConfig.SetValue(value); }
+            public ConfigItem<bool> FunctionSelectConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenFunctionSelect"); } = null!;
+
+            public bool FunctionModUpdate { get => FunctionModUpdateConfig.GetValue(); set => FunctionModUpdateConfig.SetValue(value); }
+            public ConfigItem<bool> FunctionModUpdateConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenFunctionModUpdate"); } = null!;
+
+            public bool FunctionHidden { get => FunctionHiddenConfig.GetValue(); set => FunctionHiddenConfig.SetValue(value); }
+            public ConfigItem<bool> FunctionHiddenConfig { get => field ??= ConfigService.GetConfigItem<bool>("UiHiddenFunctionHidden"); } = null!;
+
+            public static readonly HideConfigGroup SINGLE_INSTANCE = new();
+                private HideConfigGroup()
+                {
+                    Scopes = [
+                        PageDownloadConfig,
+                        PageSetupConfig,
+                        PageToolsConfig,
+                        SetupLaunchConfig,
+                        SetupUiConfig,
+                        SetupLauncherLanguageConfig,
+                        SetupLauncherMiscConfig,
+                        SetupGameManageConfig,
+                        SetupJavaConfig,
+                        SetupLogConfig,
+                        ToolsTestConfig,
+                        InstanceEditConfig,
+                        InstanceExportConfig,
+                        InstanceSaveConfig,
+                        InstanceScreenshotConfig,
+                        InstanceModConfig,
+                        InstanceResourcePackConfig,
+                        InstanceShaderConfig,
+                        InstanceSchematicConfig,
+                        InstanceServerConfig,
+                        FunctionSelectConfig,
+                        FunctionModUpdateConfig,
+                        FunctionHiddenConfig
+                    ];
+                }
+        }
+
+        public static readonly PreferenceConfigGroup SINGLE_INSTANCE = new();
+        private PreferenceConfigGroup()
+        {
+            Scopes = [
+                ShowStartupLogoConfig,
+                LockWindowSizeConfig,
+                ShowLaunchingHintConfig,
+                WindowTitleTypeConfig,
+                WindowTitleCustomTextConfig,
+                TopBarLeftAlignConfig,
+                FontConfig,
+                MotdFontConfig,
+                DetailedInstanceClassificationConfig,
+                Localization,
+                Theme,
+                Background,
+                Blur,
+                Homepage,
+                Music,
+                Hide
+            ];
         }
     }
 
     /// <summary>
     /// 启动配置。
     /// </summary>
-    [ConfigGroup("Launch")] partial class LaunchConfigGroup
+    public static readonly LaunchConfigGroup Launch = LaunchConfigGroup.SINGLE_INSTANCE;
+
+    public sealed class LaunchConfigGroup : ConfigGroup
     {
         /// <summary>
         /// 内存分配模式。
         /// </summary>
-        [ConfigItem<int>("LaunchRamType", 0, ConfigSource.Local)] public partial int MemoryAllocationMode { get; set; }
+        public int MemoryAllocationMode { get => MemoryAllocationModeConfig.GetValue(); set => MemoryAllocationModeConfig.SetValue(value); }
+        public ConfigItem<int> MemoryAllocationModeConfig { get => field ??= ConfigService.GetConfigItem<int>("LaunchRamType"); } = null!;
 
         /// <summary>
         /// 自定义内存分配大小。
         /// </summary>
-        [ConfigItem<int>("LaunchRamCustom", 15, ConfigSource.Local)] public partial int CustomMemorySize { get; set; }
+        public int CustomMemorySize { get => CustomMemorySizeConfig.GetValue(); set => CustomMemorySizeConfig.SetValue(value); }
+        public ConfigItem<int> CustomMemorySizeConfig { get => field ??= ConfigService.GetConfigItem<int>("LaunchRamCustom"); } = null!;
 
         /// <summary>
         /// 自定义初始堆大小（-Xms）的滑块刻度值，0 表示不主动设置。仅在手动分配模式下生效，且实际值不会超过最大堆。
         /// </summary>
-        [ConfigItem<int>("LaunchRamCustomInitial", 0, ConfigSource.Local)] public partial int CustomInitialMemorySize { get; set; }
+        public int CustomInitialMemorySize { get => CustomInitialMemorySizeConfig.GetValue(); set => CustomInitialMemorySizeConfig.SetValue(value); }
+        public ConfigItem<int> CustomInitialMemorySizeConfig { get => field ??= ConfigService.GetConfigItem<int>("LaunchRamCustomInitial"); } = null!;
 
         /// <summary>
         /// 是否固定堆大小：启用后额外追加 -Xms 并使其等于 -Xmx，隐式禁用内存归还以降低延迟抖动、利于 ZGC。见 #3282。
         /// </summary>
-        [ConfigItem<bool>("LaunchAdvanceLockMemory", false, ConfigSource.Local)] public partial bool LockMemory { get; set; }
+        public bool LockMemory { get => LockMemoryConfig.GetValue(); set => LockMemoryConfig.SetValue(value); }
+        public ConfigItem<bool> LockMemoryConfig { get => field ??= ConfigService.GetConfigItem<bool>("LaunchAdvanceLockMemory"); } = null!;
 
         /// <summary>
         /// 优先 IP 协议栈。
         /// </summary>
-        [ConfigItem<JvmPreferredIpStack>("LaunchPreferredIpStack", JvmPreferredIpStack.Default)] public partial JvmPreferredIpStack PreferredIpStack { get; set; }
+        public JvmPreferredIpStack PreferredIpStack { get => PreferredIpStackConfig.GetValue(); set => PreferredIpStackConfig.SetValue(value); }
+        public ConfigItem<JvmPreferredIpStack> PreferredIpStackConfig { get => field ??= ConfigService.GetConfigItem<JvmPreferredIpStack>("LaunchPreferredIpStack"); } = null!;
 
         /// <summary>
         /// 附加 JVM 参数。
         /// </summary>
-        [ConfigItem<string>("LaunchAdvanceJvm", "-XX:+UseG1GC -XX:-UseAdaptiveSizePolicy -XX:-OmitStackTraceInFastThrow -Djdk.lang.Process.allowAmbiguousCommands=true -Dfml.ignoreInvalidMinecraftCertificates=True -Dfml.ignorePatchDiscrepancies=True -Dlog4j2.formatMsgNoLookups=true", ConfigSource.Local)] public partial string JvmArgs { get; set; }
+        public string JvmArgs { get => JvmArgsConfig.GetValue(); set => JvmArgsConfig.SetValue(value); }
+        public ConfigItem<string> JvmArgsConfig { get => field ??= ConfigService.GetConfigItem<string>("LaunchAdvanceJvm"); } = null!;
 
         /// <summary>
         /// 附加游戏参数。
         /// </summary>
-        [ConfigItem<string>("LaunchAdvanceGame", "", ConfigSource.Local)] public partial string GameArgs { get; set; }
+        public string GameArgs { get => GameArgsConfig.GetValue(); set => GameArgsConfig.SetValue(value); }
+        public ConfigItem<string> GameArgsConfig { get => field ??= ConfigService.GetConfigItem<string>("LaunchAdvanceGame"); } = null!;
 
         /// <summary>
         /// 预启动指令。
         /// </summary>
-        [ConfigItem<string>("LaunchAdvanceRun", "", ConfigSource.Local)] public partial string PreLaunchCommand { get; set; }
+        public string PreLaunchCommand { get => PreLaunchCommandConfig.GetValue(); set => PreLaunchCommandConfig.SetValue(value); }
+        public ConfigItem<string> PreLaunchCommandConfig { get => field ??= ConfigService.GetConfigItem<string>("LaunchAdvanceRun"); } = null!;
 
         /// <summary>
         /// 是否等待预启动指令完成。
         /// </summary>
-        [ConfigItem<bool>("LaunchAdvanceRunWait", true, ConfigSource.Local)] public partial bool PreLaunchCommandWait { get; set; }
+        public bool PreLaunchCommandWait { get => PreLaunchCommandWaitConfig.GetValue(); set => PreLaunchCommandWaitConfig.SetValue(value); }
+        public ConfigItem<bool> PreLaunchCommandWaitConfig { get => field ??= ConfigService.GetConfigItem<bool>("LaunchAdvanceRunWait"); } = null!;
 
         /// <summary>
         /// 禁用 Java Launch Wrapper。
         /// </summary>
-        [ConfigItem<bool>("LaunchAdvanceDisableJLW", true, ConfigSource.Local)] public partial bool DisableJlw { get; set; }
+        public bool DisableJlw { get => DisableJlwConfig.GetValue(); set => DisableJlwConfig.SetValue(value); }
+        public ConfigItem<bool> DisableJlwConfig { get => field ??= ConfigService.GetConfigItem<bool>("LaunchAdvanceDisableJLW"); } = null!;
 
         /// <summary>
         /// 禁用 LegacyFix
         /// </summary>
-        [ConfigItem<bool>("LaunchAdvanceDisableLF", false, ConfigSource.Local)] public partial bool DisableLF { get; set; }
+        public bool DisableLF { get => DisableLFConfig.GetValue(); set => DisableLFConfig.SetValue(value); }
+        public ConfigItem<bool> DisableLFConfig { get => field ??= ConfigService.GetConfigItem<bool>("LaunchAdvanceDisableLF"); } = null!;
 
         /// <summary>
         /// 强制使用高性能显卡。
         /// </summary>
-        [ConfigItem<bool>("LaunchAdvanceGraphicCard", true)] public partial bool SetGpuPreference { get; set; }
+        public bool SetGpuPreference { get => SetGpuPreferenceConfig.GetValue(); set => SetGpuPreferenceConfig.SetValue(value); }
+        public ConfigItem<bool> SetGpuPreferenceConfig { get => field ??= ConfigService.GetConfigItem<bool>("LaunchAdvanceGraphicCard"); } = null!;
 
         /// <summary>
         /// 使用 java 而不是 javaw。
         /// </summary>
-        [ConfigItem<bool>("LaunchAdvanceNoJavaw", false)] public partial bool NoJavaw { get; set; }
+        public bool NoJavaw { get => NoJavawConfig.GetValue(); set => NoJavawConfig.SetValue(value); }
+        public ConfigItem<bool> NoJavawConfig { get => field ??= ConfigService.GetConfigItem<bool>("LaunchAdvanceNoJavaw"); } = null!;
 
         /// <summary>
         /// 禁用 LWJGL Unsafe Agent。
         /// </summary>
-        [ConfigItem<bool>("LaunchAdvanceDisableLwjglUnsafeAgent", false)] public partial bool DisableLwjglUnsafeAgent { get; set; }
+        public bool DisableLwjglUnsafeAgent { get => DisableLwjglUnsafeAgentConfig.GetValue(); set => DisableLwjglUnsafeAgentConfig.SetValue(value); }
+        public ConfigItem<bool> DisableLwjglUnsafeAgentConfig { get => field ??= ConfigService.GetConfigItem<bool>("LaunchAdvanceDisableLwjglUnsafeAgent"); } = null!;
 
         /// <summary>
         /// 禁用自动崩溃分析。
         /// </summary>
-        [ConfigItem<bool>("LaunchAdvanceDisableCrashAnalysis", false, ConfigSource.Local)] public partial bool DisableCrashAnalysis { get; set; }
+        public bool DisableCrashAnalysis { get => DisableCrashAnalysisConfig.GetValue(); set => DisableCrashAnalysisConfig.SetValue(value); }
+        public ConfigItem<bool> DisableCrashAnalysisConfig { get => field ??= ConfigService.GetConfigItem<bool>("LaunchAdvanceDisableCrashAnalysis"); } = null!;
 
         /// <summary>
         /// 渲染器。
         /// </summary>
-        [ConfigItem<int>("LaunchAdvanceRenderer", 0 ,ConfigSource.Local)] public partial int Renderer { get; set; }
+        public int Renderer { get => RendererConfig.GetValue(); set => RendererConfig.SetValue(value); }
+        public ConfigItem<int> RendererConfig { get => field ??= ConfigService.GetConfigItem<int>("LaunchAdvanceRenderer"); } = null!;
 
         /// <summary>
         /// 游戏窗口标题。
         /// </summary>
-        [ConfigItem<string>("LaunchArgumentTitle", "", ConfigSource.Local)] public partial string Title { get; set; }
+        public string Title { get => TitleConfig.GetValue(); set => TitleConfig.SetValue(value); }
+        public ConfigItem<string> TitleConfig { get => field ??= ConfigService.GetConfigItem<string>("LaunchArgumentTitle"); } = null!;
 
         /// <summary>
         /// 自定义左下角版本信息。
         /// </summary>
-        [ConfigItem<string>("LaunchArgumentInfo", "PCL", ConfigSource.Local)] public partial string TypeInfo { get; set; }
+        public string TypeInfo { get => TypeInfoConfig.GetValue(); set => TypeInfoConfig.SetValue(value); }
+        public ConfigItem<string> TypeInfoConfig { get => field ??= ConfigService.GetConfigItem<string>("LaunchArgumentInfo"); } = null!;
 
         /// <summary>
         /// 选择的默认 Java 实例。
         /// </summary>
-        [ConfigItem<string>("LaunchArgumentJavaSelect", "")] public partial string SelectedJava { get; set; }
+        public string SelectedJava { get => SelectedJavaConfig.GetValue(); set => SelectedJavaConfig.SetValue(value); }
+        public ConfigItem<string> SelectedJavaConfig { get => field ??= ConfigService.GetConfigItem<string>("LaunchArgumentJavaSelect"); } = null!;
 
         /// <summary>
         /// 版本隔离 V2。
         /// </summary>
-        [ConfigItem<int>("LaunchArgumentIndieV2", 4, ConfigSource.Local)] public partial int IndieSolutionV2 { get; set; }
+        public int IndieSolutionV2 { get => IndieSolutionV2Config.GetValue(); set => IndieSolutionV2Config.SetValue(value); }
+        public ConfigItem<int> IndieSolutionV2Config { get => field ??= ConfigService.GetConfigItem<int>("LaunchArgumentIndieV2"); } = null!;
 
         /// <summary>
         /// 游戏启动后启动器可见性。
         /// </summary>
-        [ConfigItem<LauncherVisibility>("LaunchArgumentVisible", LauncherVisibility.DoNothing)] public partial LauncherVisibility LauncherVisibility { get; set; }
+        public LauncherVisibility LauncherVisibility { get => LauncherVisibilityConfig.GetValue(); set => LauncherVisibilityConfig.SetValue(value); }
+        public ConfigItem<LauncherVisibility> LauncherVisibilityConfig { get => field ??= ConfigService.GetConfigItem<LauncherVisibility>("LaunchArgumentVisible"); } = null!;
 
         /// <summary>
         /// 游戏进程优先级。
         /// </summary>
-        [ConfigItem<GameProcessPriority>("LaunchArgumentPriority", GameProcessPriority.Normal)] public partial GameProcessPriority ProcessPriority { get; set; }
+        public GameProcessPriority ProcessPriority { get => ProcessPriorityConfig.GetValue(); set => ProcessPriorityConfig.SetValue(value); }
+        public ConfigItem<GameProcessPriority> ProcessPriorityConfig { get => field ??= ConfigService.GetConfigItem<GameProcessPriority>("LaunchArgumentPriority"); } = null!;
 
         /// <summary>
         /// 游戏窗口宽度。
         /// </summary>
-        [ConfigItem<int>("LaunchArgumentWindowWidth", 854, ConfigSource.Local)] public partial int GameWindowWidth { get; set; }
+        public int GameWindowWidth { get => GameWindowWidthConfig.GetValue(); set => GameWindowWidthConfig.SetValue(value); }
+        public ConfigItem<int> GameWindowWidthConfig { get => field ??= ConfigService.GetConfigItem<int>("LaunchArgumentWindowWidth"); } = null!;
 
         /// <summary>
         /// 游戏窗口高度。
         /// </summary>
-        [ConfigItem<int>("LaunchArgumentWindowHeight", 480, ConfigSource.Local)] public partial int GameWindowHeight { get; set; }
+        public int GameWindowHeight { get => GameWindowHeightConfig.GetValue(); set => GameWindowHeightConfig.SetValue(value); }
+        public ConfigItem<int> GameWindowHeightConfig { get => field ??= ConfigService.GetConfigItem<int>("LaunchArgumentWindowHeight"); } = null!;
 
         /// <summary>
         /// 游戏窗口模式 (正常/最大化/全屏)。
         /// </summary>
-        [ConfigItem<GameWindowSizeMode>("LaunchArgumentWindowType", GameWindowSizeMode.Default, ConfigSource.Local)] public partial GameWindowSizeMode GameWindowMode { get; set; }
+        public GameWindowSizeMode GameWindowMode { get => GameWindowModeConfig.GetValue(); set => GameWindowModeConfig.SetValue(value); }
+        public ConfigItem<GameWindowSizeMode> GameWindowModeConfig { get => field ??= ConfigService.GetConfigItem<GameWindowSizeMode>("LaunchArgumentWindowType"); } = null!;
 
         /// <summary>
         /// 正版登录方式。
         /// </summary>
-        [ConfigItem<int>("LoginMsAuthType", 1)] public partial int LoginMsAuthType { get; set; }
+        public int LoginMsAuthType { get => LoginMsAuthTypeConfig.GetValue(); set => LoginMsAuthTypeConfig.SetValue(value); }
+        public ConfigItem<int> LoginMsAuthTypeConfig { get => field ??= ConfigService.GetConfigItem<int>("LoginMsAuthType"); } = null!;
+
+        public static readonly LaunchConfigGroup SINGLE_INSTANCE = new();
+        private LaunchConfigGroup()
+        {
+            Scopes = [
+                MemoryAllocationModeConfig,
+                CustomMemorySizeConfig,
+                CustomInitialMemorySizeConfig,
+                LockMemoryConfig,
+                PreferredIpStackConfig,
+                JvmArgsConfig,
+                GameArgsConfig,
+                PreLaunchCommandConfig,
+                PreLaunchCommandWaitConfig,
+                DisableJlwConfig,
+                DisableLFConfig,
+                SetGpuPreferenceConfig,
+                NoJavawConfig,
+                DisableLwjglUnsafeAgentConfig,
+                DisableCrashAnalysisConfig,
+                RendererConfig,
+                TitleConfig,
+                TypeInfoConfig,
+                SelectedJavaConfig,
+                IndieSolutionV2Config,
+                LauncherVisibilityConfig,
+                ProcessPriorityConfig,
+                GameWindowWidthConfig,
+                GameWindowHeightConfig,
+                GameWindowModeConfig,
+                LoginMsAuthTypeConfig
+            ];
+        }
     }
 
     /// <summary>
     /// 实例独立配置。<br/>
     /// 懒得写注释了，自己理解吧。
     /// </summary>
-    [ConfigGroup("Instance", ConfigSource.GameInstance)] partial class InstanceConfigGroup
+    public static readonly InstanceConfigGroup Instance = InstanceConfigGroup.SINGLE_INSTANCE;
+
+    public sealed class InstanceConfigGroup : ConfigGroup
     {
-        [ConfigItem<string>("VersionAdvanceJvm", "")] public partial ArgConfig<string> JvmArgs { get; }
-        [ConfigItem<string>("VersionAdvanceGame", "")] public partial ArgConfig<string> GameArgs { get; }
-        [ConfigItem<int>("VersionAdvanceRenderer", 0)] public partial ArgConfig<int> Renderer { get; }
-        [ConfigItem<int>("VersionAdvanceAssets", 0)] public partial ArgConfig<int> AssetVerifySolutionV1 { get; }
-        [ConfigItem<bool>("VersionAdvanceAssetsV2", false)] public partial ArgConfig<bool> DisableAssetVerifyV2 { get; }
-        [ConfigItem<bool>("VersionAdvanceJava", false)] public partial ArgConfig<bool> IgnoreJavaCompatibility { get; }
-        [ConfigItem<bool>("VersionAdvanceDisableJlw", false)] public partial ArgConfig<bool> DisableJlwObsolete { get; }
-        [ConfigItem<string>("VersionAdvanceRun", "")] public partial ArgConfig<string> PreLaunchCommand { get; }
-        [ConfigItem<string>("VersionAdvanceClasspathHead", "")] public partial ArgConfig<string> ClasspathHead { get; }
-        [ConfigItem<bool>("VersionAdvanceRunWait", true)] public partial ArgConfig<bool> PreLaunchCommandWait { get; }
-        [ConfigItem<bool>("VersionAdvanceDisableJLW", false)] public partial ArgConfig<bool> DisableJlw { get; }
-        [ConfigItem<bool>("VersionAdvanceDisableLwjglUnsafeAgent", false)] public partial ArgConfig<bool> DisableLwjglUnsafeAgent { get; }
-        [ConfigItem<bool>("VersionAdvanceUseProxyV2", false)] public partial ArgConfig<bool> UseProxy { get; }
-        [ConfigItem<bool>("VersionAdvanceDisableLF", false)] public partial ArgConfig<bool> DisableLF { get; }
-        [ConfigItem<bool>("VersionUseDebugLog4j2Config", false)] public partial ArgConfig<bool> UseDebugLof4j2Config { get; }
-        [ConfigItem<int>("VersionRamType", 2)] public partial ArgConfig<int> MemorySolution { get; }
-        [ConfigItem<int>("VersionRamCustom", 15)] public partial ArgConfig<int> CustomMemorySize { get; }
-        [ConfigItem<int>("VersionRamCustomInitial", 0)] public partial ArgConfig<int> CustomInitialMemorySize { get; }
-        [ConfigItem<string>("VersionArgumentTitle", "")] public partial ArgConfig<string> Title { get; }
-        [ConfigItem<bool>("VersionArgumentTitleEmpty", false)] public partial ArgConfig<bool> UseGlobalTitle { get; }
-        [ConfigItem<string>("VersionArgumentInfo", "")] public partial ArgConfig<string> TypeInfo { get; }
-        [ConfigItem<bool>("VersionArgumentIndieV2", false)] public partial ArgConfig<bool> IndieV2 { get; }
-        [ConfigItem<string>("VersionArgumentJavaSelect", "使用全局设置")] public partial ArgConfig<string> SelectedJava { get; }
-        [ConfigItem<string>("VersionServerEnter", "")] public partial ArgConfig<string> ServerToEnter { get; }
+        public ArgConfig<string> JvmArgs => ACCESSOR_JvmArgs;
+        private readonly ArgConfig<string> ACCESSOR_JvmArgs;
+        public ConfigItem<string> JvmArgsConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionAdvanceJvm"); } = null!;
+
+        public ArgConfig<string> GameArgs => ACCESSOR_GameArgs;
+        private readonly ArgConfig<string> ACCESSOR_GameArgs;
+        public ConfigItem<string> GameArgsConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionAdvanceGame"); } = null!;
+
+        public ArgConfig<int> Renderer => ACCESSOR_Renderer;
+        private readonly ArgConfig<int> ACCESSOR_Renderer;
+        public ConfigItem<int> RendererConfig { get => field ??= ConfigService.GetConfigItem<int>("VersionAdvanceRenderer"); } = null!;
+
+        public ArgConfig<int> AssetVerifySolutionV1 => ACCESSOR_AssetVerifySolutionV1;
+        private readonly ArgConfig<int> ACCESSOR_AssetVerifySolutionV1;
+        public ConfigItem<int> AssetVerifySolutionV1Config { get => field ??= ConfigService.GetConfigItem<int>("VersionAdvanceAssets"); } = null!;
+
+        public ArgConfig<bool> DisableAssetVerifyV2 => ACCESSOR_DisableAssetVerifyV2;
+        private readonly ArgConfig<bool> ACCESSOR_DisableAssetVerifyV2;
+        public ConfigItem<bool> DisableAssetVerifyV2Config { get => field ??= ConfigService.GetConfigItem<bool>("VersionAdvanceAssetsV2"); } = null!;
+
+        public ArgConfig<bool> IgnoreJavaCompatibility => ACCESSOR_IgnoreJavaCompatibility;
+        private readonly ArgConfig<bool> ACCESSOR_IgnoreJavaCompatibility;
+        public ConfigItem<bool> IgnoreJavaCompatibilityConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionAdvanceJava"); } = null!;
+
+        public ArgConfig<bool> DisableJlwObsolete => ACCESSOR_DisableJlwObsolete;
+        private readonly ArgConfig<bool> ACCESSOR_DisableJlwObsolete;
+        public ConfigItem<bool> DisableJlwObsoleteConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionAdvanceDisableJlw"); } = null!;
+
+        public ArgConfig<string> PreLaunchCommand => ACCESSOR_PreLaunchCommand;
+        private readonly ArgConfig<string> ACCESSOR_PreLaunchCommand;
+        public ConfigItem<string> PreLaunchCommandConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionAdvanceRun"); } = null!;
+
+        public ArgConfig<string> ClasspathHead => ACCESSOR_ClasspathHead;
+        private readonly ArgConfig<string> ACCESSOR_ClasspathHead;
+        public ConfigItem<string> ClasspathHeadConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionAdvanceClasspathHead"); } = null!;
+
+        public ArgConfig<bool> PreLaunchCommandWait => ACCESSOR_PreLaunchCommandWait;
+        private readonly ArgConfig<bool> ACCESSOR_PreLaunchCommandWait;
+        public ConfigItem<bool> PreLaunchCommandWaitConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionAdvanceRunWait"); } = null!;
+
+        public ArgConfig<bool> DisableJlw => ACCESSOR_DisableJlw;
+        private readonly ArgConfig<bool> ACCESSOR_DisableJlw;
+        public ConfigItem<bool> DisableJlwConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionAdvanceDisableJLW"); } = null!;
+
+        public ArgConfig<bool> DisableLwjglUnsafeAgent => ACCESSOR_DisableLwjglUnsafeAgent;
+        private readonly ArgConfig<bool> ACCESSOR_DisableLwjglUnsafeAgent;
+        public ConfigItem<bool> DisableLwjglUnsafeAgentConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionAdvanceDisableLwjglUnsafeAgent"); } = null!;
+
+        public ArgConfig<bool> UseProxy => ACCESSOR_UseProxy;
+        private readonly ArgConfig<bool> ACCESSOR_UseProxy;
+        public ConfigItem<bool> UseProxyConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionAdvanceUseProxyV2"); } = null!;
+
+        public ArgConfig<bool> DisableLF => ACCESSOR_DisableLF;
+        private readonly ArgConfig<bool> ACCESSOR_DisableLF;
+        public ConfigItem<bool> DisableLFConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionAdvanceDisableLF"); } = null!;
+
+        public ArgConfig<bool> UseDebugLof4j2Config => ACCESSOR_UseDebugLof4j2Config;
+        private readonly ArgConfig<bool> ACCESSOR_UseDebugLof4j2Config;
+        public ConfigItem<bool> UseDebugLof4j2ConfigConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionUseDebugLog4j2Config"); } = null!;
+
+        public ArgConfig<int> MemorySolution => ACCESSOR_MemorySolution;
+        private readonly ArgConfig<int> ACCESSOR_MemorySolution;
+        public ConfigItem<int> MemorySolutionConfig { get => field ??= ConfigService.GetConfigItem<int>("VersionRamType"); } = null!;
+
+        public ArgConfig<int> CustomMemorySize => ACCESSOR_CustomMemorySize;
+        private readonly ArgConfig<int> ACCESSOR_CustomMemorySize;
+        public ConfigItem<int> CustomMemorySizeConfig { get => field ??= ConfigService.GetConfigItem<int>("VersionRamCustom"); } = null!;
+
+        public ArgConfig<int> CustomInitialMemorySize => ACCESSOR_CustomInitialMemorySize;
+        private readonly ArgConfig<int> ACCESSOR_CustomInitialMemorySize;
+        public ConfigItem<int> CustomInitialMemorySizeConfig { get => field ??= ConfigService.GetConfigItem<int>("VersionRamCustomInitial"); } = null!;
+
+        public ArgConfig<string> Title => ACCESSOR_Title;
+        private readonly ArgConfig<string> ACCESSOR_Title;
+        public ConfigItem<string> TitleConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionArgumentTitle"); } = null!;
+
+        public ArgConfig<bool> UseGlobalTitle => ACCESSOR_UseGlobalTitle;
+        private readonly ArgConfig<bool> ACCESSOR_UseGlobalTitle;
+        public ConfigItem<bool> UseGlobalTitleConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionArgumentTitleEmpty"); } = null!;
+
+        public ArgConfig<string> TypeInfo => ACCESSOR_TypeInfo;
+        private readonly ArgConfig<string> ACCESSOR_TypeInfo;
+        public ConfigItem<string> TypeInfoConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionArgumentInfo"); } = null!;
+
+        public ArgConfig<bool> IndieV2 => ACCESSOR_IndieV2;
+        private readonly ArgConfig<bool> ACCESSOR_IndieV2;
+        public ConfigItem<bool> IndieV2Config { get => field ??= ConfigService.GetConfigItem<bool>("VersionArgumentIndieV2"); } = null!;
+
+        public ArgConfig<string> SelectedJava => ACCESSOR_SelectedJava;
+        private readonly ArgConfig<string> ACCESSOR_SelectedJava;
+        public ConfigItem<string> SelectedJavaConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionArgumentJavaSelect"); } = null!;
+
+        public ArgConfig<string> ServerToEnter => ACCESSOR_ServerToEnter;
+        private readonly ArgConfig<string> ACCESSOR_ServerToEnter;
+        public ConfigItem<string> ServerToEnterConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionServerEnter"); } = null!;
+
+        public static readonly InstanceConfigGroup SINGLE_INSTANCE = new();
+        private InstanceConfigGroup()
+        {
+            Scopes = [
+                JvmArgsConfig,
+                GameArgsConfig,
+                RendererConfig,
+                AssetVerifySolutionV1Config,
+                DisableAssetVerifyV2Config,
+                IgnoreJavaCompatibilityConfig,
+                DisableJlwObsoleteConfig,
+                PreLaunchCommandConfig,
+                ClasspathHeadConfig,
+                PreLaunchCommandWaitConfig,
+                DisableJlwConfig,
+                DisableLwjglUnsafeAgentConfig,
+                UseProxyConfig,
+                DisableLFConfig,
+                UseDebugLof4j2ConfigConfig,
+                MemorySolutionConfig,
+                CustomMemorySizeConfig,
+                CustomInitialMemorySizeConfig,
+                TitleConfig,
+                UseGlobalTitleConfig,
+                TypeInfoConfig,
+                IndieV2Config,
+                SelectedJavaConfig,
+                ServerToEnterConfig
+            ];
+            ACCESSOR_JvmArgs = new((arg) => JvmArgsConfig.GetValue(arg), (arg, value) => JvmArgsConfig.SetValue(value, arg));
+            ACCESSOR_GameArgs = new((arg) => GameArgsConfig.GetValue(arg), (arg, value) => GameArgsConfig.SetValue(value, arg));
+            ACCESSOR_Renderer = new((arg) => RendererConfig.GetValue(arg), (arg, value) => RendererConfig.SetValue(value, arg));
+            ACCESSOR_AssetVerifySolutionV1 = new((arg) => AssetVerifySolutionV1Config.GetValue(arg), (arg, value) => AssetVerifySolutionV1Config.SetValue(value, arg));
+            ACCESSOR_DisableAssetVerifyV2 = new((arg) => DisableAssetVerifyV2Config.GetValue(arg), (arg, value) => DisableAssetVerifyV2Config.SetValue(value, arg));
+            ACCESSOR_IgnoreJavaCompatibility = new((arg) => IgnoreJavaCompatibilityConfig.GetValue(arg), (arg, value) => IgnoreJavaCompatibilityConfig.SetValue(value, arg));
+            ACCESSOR_DisableJlwObsolete = new((arg) => DisableJlwObsoleteConfig.GetValue(arg), (arg, value) => DisableJlwObsoleteConfig.SetValue(value, arg));
+            ACCESSOR_PreLaunchCommand = new((arg) => PreLaunchCommandConfig.GetValue(arg), (arg, value) => PreLaunchCommandConfig.SetValue(value, arg));
+            ACCESSOR_ClasspathHead = new((arg) => ClasspathHeadConfig.GetValue(arg), (arg, value) => ClasspathHeadConfig.SetValue(value, arg));
+            ACCESSOR_PreLaunchCommandWait = new((arg) => PreLaunchCommandWaitConfig.GetValue(arg), (arg, value) => PreLaunchCommandWaitConfig.SetValue(value, arg));
+            ACCESSOR_DisableJlw = new((arg) => DisableJlwConfig.GetValue(arg), (arg, value) => DisableJlwConfig.SetValue(value, arg));
+            ACCESSOR_DisableLwjglUnsafeAgent = new((arg) => DisableLwjglUnsafeAgentConfig.GetValue(arg), (arg, value) => DisableLwjglUnsafeAgentConfig.SetValue(value, arg));
+            ACCESSOR_UseProxy = new((arg) => UseProxyConfig.GetValue(arg), (arg, value) => UseProxyConfig.SetValue(value, arg));
+            ACCESSOR_DisableLF = new((arg) => DisableLFConfig.GetValue(arg), (arg, value) => DisableLFConfig.SetValue(value, arg));
+            ACCESSOR_UseDebugLof4j2Config = new((arg) => UseDebugLof4j2ConfigConfig.GetValue(arg), (arg, value) => UseDebugLof4j2ConfigConfig.SetValue(value, arg));
+            ACCESSOR_MemorySolution = new((arg) => MemorySolutionConfig.GetValue(arg), (arg, value) => MemorySolutionConfig.SetValue(value, arg));
+            ACCESSOR_CustomMemorySize = new((arg) => CustomMemorySizeConfig.GetValue(arg), (arg, value) => CustomMemorySizeConfig.SetValue(value, arg));
+            ACCESSOR_CustomInitialMemorySize = new((arg) => CustomInitialMemorySizeConfig.GetValue(arg), (arg, value) => CustomInitialMemorySizeConfig.SetValue(value, arg));
+            ACCESSOR_Title = new((arg) => TitleConfig.GetValue(arg), (arg, value) => TitleConfig.SetValue(value, arg));
+            ACCESSOR_UseGlobalTitle = new((arg) => UseGlobalTitleConfig.GetValue(arg), (arg, value) => UseGlobalTitleConfig.SetValue(value, arg));
+            ACCESSOR_TypeInfo = new((arg) => TypeInfoConfig.GetValue(arg), (arg, value) => TypeInfoConfig.SetValue(value, arg));
+            ACCESSOR_IndieV2 = new((arg) => IndieV2Config.GetValue(arg), (arg, value) => IndieV2Config.SetValue(value, arg));
+            ACCESSOR_SelectedJava = new((arg) => SelectedJavaConfig.GetValue(arg), (arg, value) => SelectedJavaConfig.SetValue(value, arg));
+            ACCESSOR_ServerToEnter = new((arg) => ServerToEnterConfig.GetValue(arg), (arg, value) => ServerToEnterConfig.SetValue(value, arg));
+        }
     }
 
     /// <summary>
     /// 实例独立配置的认证部分
     /// </summary>
-    [ConfigGroup("InstanceAuth", ConfigSource.GameInstance)] partial class InstanceAuthConfigGroup
+    public static readonly InstanceAuthConfigGroup InstanceAuth = InstanceAuthConfigGroup.SINGLE_INSTANCE;
+
+    public sealed class InstanceAuthConfigGroup : ConfigGroup
     {
-        [ConfigItem<int>("VersionServerLoginRequire", 0)] public partial ArgConfig<int> LoginRequirementSolution { get; }
-        [ConfigItem<string>("VersionServerAuthRegister", "")] public partial ArgConfig<string> AuthRegisterAddress { get; }
-        [ConfigItem<string>("VersionServerAuthName", "")] public partial ArgConfig<string> AuthServerDisplayName { get; }
-        [ConfigItem<string>("VersionServerAuthServer", "")] public partial ArgConfig<string> AuthServerAddress { get; }
-        [ConfigItem<bool>("VersionServerLoginLock", false)] public partial ArgConfig<bool> AuthLocked { get; }
+        public ArgConfig<int> LoginRequirementSolution => ACCESSOR_LoginRequirementSolution;
+        private readonly ArgConfig<int> ACCESSOR_LoginRequirementSolution;
+        public ConfigItem<int> LoginRequirementSolutionConfig { get => field ??= ConfigService.GetConfigItem<int>("VersionServerLoginRequire"); } = null!;
+
+        public ArgConfig<string> AuthRegisterAddress => ACCESSOR_AuthRegisterAddress;
+        private readonly ArgConfig<string> ACCESSOR_AuthRegisterAddress;
+        public ConfigItem<string> AuthRegisterAddressConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionServerAuthRegister"); } = null!;
+
+        public ArgConfig<string> AuthServerDisplayName => ACCESSOR_AuthServerDisplayName;
+        private readonly ArgConfig<string> ACCESSOR_AuthServerDisplayName;
+        public ConfigItem<string> AuthServerDisplayNameConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionServerAuthName"); } = null!;
+
+        public ArgConfig<string> AuthServerAddress => ACCESSOR_AuthServerAddress;
+        private readonly ArgConfig<string> ACCESSOR_AuthServerAddress;
+        public ConfigItem<string> AuthServerAddressConfig { get => field ??= ConfigService.GetConfigItem<string>("VersionServerAuthServer"); } = null!;
+
+        public ArgConfig<bool> AuthLocked => ACCESSOR_AuthLocked;
+        private readonly ArgConfig<bool> ACCESSOR_AuthLocked;
+        public ConfigItem<bool> AuthLockedConfig { get => field ??= ConfigService.GetConfigItem<bool>("VersionServerLoginLock"); } = null!;
+
+        public static readonly InstanceAuthConfigGroup SINGLE_INSTANCE = new();
+        private InstanceAuthConfigGroup()
+        {
+            Scopes = [
+                LoginRequirementSolutionConfig,
+                AuthRegisterAddressConfig,
+                AuthServerDisplayNameConfig,
+                AuthServerAddressConfig,
+                AuthLockedConfig
+            ];
+            ACCESSOR_LoginRequirementSolution = new((arg) => LoginRequirementSolutionConfig.GetValue(arg), (arg, value) => LoginRequirementSolutionConfig.SetValue(value, arg));
+            ACCESSOR_AuthRegisterAddress = new((arg) => AuthRegisterAddressConfig.GetValue(arg), (arg, value) => AuthRegisterAddressConfig.SetValue(value, arg));
+            ACCESSOR_AuthServerDisplayName = new((arg) => AuthServerDisplayNameConfig.GetValue(arg), (arg, value) => AuthServerDisplayNameConfig.SetValue(value, arg));
+            ACCESSOR_AuthServerAddress = new((arg) => AuthServerAddressConfig.GetValue(arg), (arg, value) => AuthServerAddressConfig.SetValue(value, arg));
+            ACCESSOR_AuthLocked = new((arg) => AuthLockedConfig.GetValue(arg), (arg, value) => AuthLockedConfig.SetValue(value, arg));
+        }
     }
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
@@ -22,67 +21,31 @@ public class RpcException(string reason) : Exception
 }
 
 /// <summary>
-/// 标记一个方法或属性，使其成为 RPC 函数/属性。<br/>
-/// 方法签名需兼容 <see cref="RpcFunction"/> 委托，属性仅支持 <see langword="string"/> 类型。
-/// </summary>
-/// <param name="name">该 RPC 函数/属性的名称</param>
-[AttributeUsage(AttributeTargets.Property | AttributeTargets.Method)]
-[DependencyCollector<RpcFunction>("rpc-function", AttributeTargets.Method)]
-[DependencyCollector<string>("rpc-property", AttributeTargets.Property)]
-public sealed class RegisterRpc(string name) : Attribute;
-
-/// <summary>
 /// RPC 服务项
 /// </summary>
 [LifecycleService(LifecycleState.Loaded)]
-[LifecycleScope("rpc", "远程执行服务")]
-public sealed partial class RpcService
+public sealed class RpcService : ILifecycleService
 {
     private NamedPipeServerStream? _pipe;
 
-    [LifecycleStart]
     private void _Start()
     {
         _pipe = PipeComm.StartPipeServer("Echo", _EchoPipeName, _EchoPipeCallback);
     }
 
-    [LifecycleStop]
     private async Task _StopAsync()
     {
         if (_pipe is not null) await _pipe.DisposeAsync();
     }
 
-    [LifecycleDependencyInjection("rpc-function", AttributeTargets.Method)]
-    private static void _CollectRpcFunctionRegistry(ImmutableList<(RpcFunction func, string name)> items)
-    {
-        foreach (var (func, name) in items)
-        {
-            AddFunction(name, func);
-        }
-    }
-
-    [LifecycleDependencyInjection("rpc-property", AttributeTargets.Property)]
-    private static void _CollectRpcPropertyRegistry(ImmutableList<(PropertyAccessor<string> prop, string name)> items)
-    {
-        foreach (var (prop, name) in items)
-        {
-            AddProperty(new RpcProperty(
-                name,
-                () => prop.Value,
-                value => prop.Value = value ?? "",
-                prop.CanSet
-            ));
-        }
-    }
-
     public const string PipePrefix = "PCL_RPC";
-    
+
     private static readonly string _EchoPipeName = $"{PipePrefix}@{Basics.CurrentProcess.Id}";
     private static readonly string[] _RequestTypeArray = ["GET", "SET", "REQ"];
     private static readonly HashSet<string> _RequestType = [.._RequestTypeArray];
 
     #region Property
-    
+
     private static readonly Dictionary<string, RpcProperty> _PropertyMap = new();
 
     /// <summary>
@@ -163,7 +126,7 @@ public sealed partial class RpcService
     {
         return _FunctionMap.Remove(name);
     }
-    
+
     #endregion
 
     private static bool _EchoPipeCallback(StreamReader reader, StreamWriter writer, Process? client)
@@ -272,5 +235,26 @@ public sealed partial class RpcService
             }
         }
         return true;
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "rpc";
+    public string Name => "远程执行服务";
+    public bool SupportAsync => true;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    private static ILifecycleService Service => Context.ServiceInstance;
+    public RpcService() { Context = Lifecycle.GetContext(this); }
+
+    public async Task StopAsync()
+    {
+        await _StopAsync();
+    }
+
+    public Task StartAsync()
+    {
+        _Start();
+        AddFunction("cli", StartupService.OnRpcCommand);
+        return Task.CompletedTask;
     }
 }

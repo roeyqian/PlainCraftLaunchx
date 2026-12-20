@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System;
 using System.IO;
 using System.IO.Pipes;
@@ -10,8 +11,7 @@ using PCL.Core.Utils;
 namespace PCL.Core.App.Essentials;
 
 [LifecycleService(LifecycleState.BeforeLoading, Priority = -2134567890)]
-[LifecycleScope("single-instance", "单例", false)]
-public sealed partial class SingleInstanceService
+public sealed class SingleInstanceService : ILifecycleService
 {
     private static FileStream? _lockStream;
     private static readonly string _LockFilePath = Path.Combine(Paths.SharedLocalData, "instance.lock");
@@ -27,7 +27,6 @@ public sealed partial class SingleInstanceService
         sw.Flush();
     }
 
-    [LifecycleStart]
     private static void _Start()
     {
         try
@@ -59,12 +58,32 @@ public sealed partial class SingleInstanceService
         }
     }
 
-    [LifecycleStop]
     private static void _Stop()
     {
         if (_lockStream is null) return;
         Context.Debug("正在删除单例锁");
         _lockStream.Dispose();
         File.Delete(_LockFilePath);
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "single-instance";
+    public string Name => "单例";
+    public bool SupportAsync => false;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    private static ILifecycleService Service => Context.ServiceInstance;
+    public SingleInstanceService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        _Stop();
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync()
+    {
+        _Start();
+        return Task.CompletedTask;
     }
 }

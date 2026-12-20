@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System;
 using System.Threading;
 using System.Windows;
@@ -7,12 +8,10 @@ using PCL.Core.App.IoC;
 namespace PCL.Core.App.Essentials;
 
 [LifecycleService(LifecycleState.BeforeLoading, Priority = int.MinValue)]
-[LifecycleScope("application", "应用程序", false)]
-public sealed partial class ApplicationService
+public sealed class ApplicationService : ILifecycleService
 {
     public static Func<Application>? Loading { private get; set; }
 
-    [LifecycleStart]
     private static void _Start()
     {
         Context.Debug("正在初始化 WPF 应用程序容器");
@@ -24,7 +23,6 @@ public sealed partial class ApplicationService
         Context.Trace("应用程序容器初始化完毕");
     }
 
-    [LifecycleStop]
     private static void _Stop()
     {
         var app = Lifecycle.CurrentApplication;
@@ -55,11 +53,31 @@ public sealed partial class ApplicationService
             dispatcher.BeginInvoke(DispatcherPriority.Send, () => app.Exit -= Exited);
         }
         return;
-        
+
         void Exited(object? sender, EventArgs e)
         {
             // ReSharper disable once AccessToDisposedClosure
             exited.Set();
         }
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "application";
+    public string Name => "应用程序";
+    public bool SupportAsync => false;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    public ApplicationService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        _Stop();
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync()
+    {
+        _Start();
+        return Task.CompletedTask;
     }
 }

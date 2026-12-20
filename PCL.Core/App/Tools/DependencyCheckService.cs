@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -10,11 +11,10 @@ using PCL.Core.Utils;
 
 namespace PCL.Core.App.Tools;
 
-[LifecycleScope("dependency-check", "依赖检查")]
 [LifecycleService(LifecycleState.Running)]
-public sealed partial class DependencyCheckService
+public sealed class DependencyCheckService : ILifecycleService
 {
-    [LifecycleStart]
+
     private static async Task _StartAsync()
     {
         Context.Info(Lang.Text("Tools.Test.Dependency.Checking"));
@@ -106,5 +106,24 @@ public sealed partial class DependencyCheckService
             var findedPackName = JsonCompat.ToObject<string>(jnode["Name"]);
             return findedPackName is not null && findedPackName.Contains(id);
         }
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "dependency-check";
+    public string Name => "依赖检查";
+    public bool SupportAsync => true;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    public DependencyCheckService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        return Task.CompletedTask;
+    }
+
+    public async Task StartAsync()
+    {
+        await _StartAsync();
+        Context.DeclareStopped();
     }
 }

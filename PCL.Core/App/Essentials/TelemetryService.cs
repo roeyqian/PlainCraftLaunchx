@@ -19,9 +19,8 @@ using Sentry.Extensibility;
 
 namespace PCL.Core.App.Essentials;
 
-[LifecycleScope("telemetry", "遥测")]
 [LifecycleService(LifecycleState.Running)]
-public sealed partial class TelemetryService
+public sealed class TelemetryService : ILifecycleService
 {
     private static void _InitSentry()
     {
@@ -32,15 +31,15 @@ public sealed partial class TelemetryService
             Context.Warn("未找到 Sentry DSN");
             return;
         }
-        
+
         var release = $"{Basics.VersionName}";
-        
+
 #if DEBUG
         var environment = "Debug";
 #else
         var environment = "Production";
 #endif
-        
+
         SentrySdk.Init(options =>
         {
             options.Dsn = dsn;
@@ -54,7 +53,7 @@ public sealed partial class TelemetryService
             options.AutoSessionTracking = true;
             options.Release = release;
             options.Environment = environment;
-            
+
             // 应该被直接丢弃不上报的异常类型
             options.AddExceptionFilterForType<TimeoutException>();
             options.AddExceptionFilterForType<HttpRequestException>();
@@ -63,13 +62,13 @@ public sealed partial class TelemetryService
             options.AddExceptionFilterForType<DirectoryNotFoundException>();
             options.AddExceptionFilterForType<UnauthorizedAccessException>();
             options.AddExceptionFilterForType<FileNotFoundException>();
-            
+
             // 细分类型的过滤器
             options.AddExceptionFilter(new SocketExceptionFilter());
-            
+
             options.SetBeforeSend(@event => @event.Level is SentryLevel.Debug ? null : @event);
         });
-        
+
         SentrySdk.ConfigureScope(scope =>
         {
             scope.User = new SentryUser
@@ -77,7 +76,7 @@ public sealed partial class TelemetryService
                 Id = Utils.Secret.Identify.LauncherId
             };
         });
-        
+
         Context.Info("Sentry SDK 初始化完成");
     }
 
@@ -101,7 +100,7 @@ public sealed partial class TelemetryService
         {
             sentryEvent.Message = new SentryMessage { Formatted = plain };
         }
-        
+
         SentrySdk.CaptureEvent(sentryEvent);
     }
 
@@ -109,7 +108,7 @@ public sealed partial class TelemetryService
     private static void _ReportDeviceEnvironment(TelemetryDeviceEnvironment content)
     {
         Context.Info("正在上报设备环境调查数据");
-        
+
         SentrySdk.ConfigureScope(scope =>
         {
             scope.Contexts["Telemetry"] = content;
@@ -150,12 +149,12 @@ public sealed partial class TelemetryService
     private const string STUN_SERVER_ADDR = "stun.miwifi.com";
 
     // ReSharper restore UnusedAutoPropertyAccessor.Local
-    [LifecycleStart]
+
     private static async Task _StartAsync()
     {
         if (!Config.System.Telemetry) return;
         _InitSentry();
-        
+
         var appDataFolder = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 
         // stun test
@@ -165,7 +164,7 @@ public sealed partial class TelemetryService
         {
             miWifiIps ??= await Dns.GetHostAddressesAsync(STUN_SERVER_ADDR).ConfigureAwait(false);
         } catch(Exception) { /* Ignore dns error */ }
-        
+
         if (miWifiIps is not null && miWifiIps.Length != 0)
         {
             natTest = new StunClient5389UDP(new IPEndPoint(miWifiIps.First(), 3478),
@@ -194,10 +193,10 @@ public sealed partial class TelemetryService
             NatFilterBehaviour = natTest?.State.FilteringBehavior.ToString(),
             Ipv6Status = NetworkInterfaceUtils.GetIPv6Status().ToString()
         };
-        
+
         _ReportDeviceEnvironment(telemetry);
     }
-    
+
     // 用来细分过滤 SocketException 的过滤器，我觉得应该除了遥测服务之外没有其他东西会用到这破玩意儿
     private sealed class SocketExceptionFilter : IExceptionFilter
     {
@@ -215,10 +214,28 @@ public sealed partial class TelemetryService
             return false;
         }
     }
-    
-    [LifecycleStop]
+
     private static void _StopAsync()
     {
         SentrySdk.Close();
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "telemetry";
+    public string Name => "遥测";
+    public bool SupportAsync => true;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    public TelemetryService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        _StopAsync();
+        return Task.CompletedTask;
+    }
+
+    public async Task StartAsync()
+    {
+        await _StartAsync();
     }
 }

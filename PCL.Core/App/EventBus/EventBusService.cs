@@ -10,8 +10,7 @@ using System.Threading.Tasks;
 namespace PCL.Core.App.EventBus;
 
 [LifecycleService(LifecycleState.BeforeLoading)]
-[LifecycleScope("eventbus", "EventBus")]
-public sealed partial class EventBusService
+public sealed class EventBusService : ILifecycleService
 {
     private static readonly ConcurrentDictionary<string,
         ConcurrentDictionary<Type, ConcurrentDictionary<Guid, (Func<EventDataBase, Task> Handler, WeakReference<object>? OwnerRef)>>> _Channels = [];
@@ -21,7 +20,6 @@ public sealed partial class EventBusService
     /// </summary>
     private static int _isStopping;
 
-    [LifecycleStop]
     private static Task _StopAsync()
     {
         Interlocked.Exchange(ref _isStopping, 1);
@@ -257,5 +255,23 @@ public sealed partial class EventBusService
             var d = Interlocked.Exchange(ref _dispose, null);
             d?.Invoke();
         }
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "eventbus";
+    public string Name => "EventBus";
+    public bool SupportAsync => true;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    public EventBusService() { Context = Lifecycle.GetContext(this); }
+
+    public async Task StopAsync()
+    {
+        await _StopAsync();
+    }
+
+    public Task StartAsync()
+    {
+        return Task.CompletedTask;
     }
 }

@@ -4,9 +4,8 @@ using System.Threading.Tasks;
 
 namespace PCL.Core.IO.Storage.Cache;
 
-[LifecycleScope("global_cache", "磁盘缓存服务")]
 [LifecycleService(LifecycleState.Loading, Priority = 500)]
-public partial class CacheServiceManager
+public class CacheServiceManager : ILifecycleService
 {
     private static CacheService? _service;
 
@@ -15,7 +14,6 @@ public partial class CacheServiceManager
     /// </summary>
     public static CacheService Current => _service ?? throw new InvalidOperationException("Cache service is not initialized yet.");
 
-    [LifecycleStart]
     private static async Task _StartAsync()
     {
         Context.Debug("正在初始化缓存服务...");
@@ -26,7 +24,6 @@ public partial class CacheServiceManager
         Context.Info("缓存服务初始化成功");
     }
 
-    [LifecycleStop]
     private static async Task _StopAsync()
     {
         Context.Debug("正在停止缓存服务...");
@@ -38,5 +35,23 @@ public partial class CacheServiceManager
         }
 
         Context.Info("缓存服务已停止");
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "global_cache";
+    public string Name => "磁盘缓存服务";
+    public bool SupportAsync => true;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    public CacheServiceManager() { Context = Lifecycle.GetContext(this); }
+
+    public async Task StopAsync()
+    {
+        await _StopAsync();
+    }
+
+    public async Task StartAsync()
+    {
+        await _StartAsync();
     }
 }

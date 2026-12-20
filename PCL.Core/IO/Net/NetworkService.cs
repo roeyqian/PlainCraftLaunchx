@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using PCL.Core.App;
 using PCL.Core.App.IoC;
@@ -14,8 +15,7 @@ using System.Net.Http.Headers;
 namespace PCL.Core.IO.Net;
 
 [LifecycleService(LifecycleState.Loading)]
-[LifecycleScope("network", "网络服务")]
-public partial class NetworkService
+public class NetworkService : ILifecycleService
 {
 
     private const int LifeTime = 15;
@@ -25,7 +25,7 @@ public partial class NetworkService
     private const string MicrosoftEntraIdServer = "https://login.microsoftonline.com/";
 
     private const string MojangPistonMetaServer = "https://piston-meta.mojang.com/";
-    
+
     private const string MojangSessionServer = "https://sessionserver.mojang.com/";
 
     private const string CurseForgeApiServer = "https://api.curseforge.com/v1/";
@@ -56,25 +56,24 @@ public partial class NetworkService
 
 
     #endregion
-    
+
     private static ServiceProvider? _provider;
     private static IHttpClientFactory? _factory;
 
-    [LifecycleStart]
     private static void _Start()
     {
-        
+
         var services = new ServiceCollection();
         services.ConfigureHttpClientDefaults(b => b
             .ConfigurePrimaryHttpMessageHandler(_GetSocketsHttpHandler)
             .ConfigureHttpClient(c => c.DefaultRequestHeaders
                 .UserAgent.Add(new ProductInfoHeaderValue("PCL", Basics.VersionName)))
             .SetHandlerLifetime(TimeSpan.FromMinutes(LifeTime)));
-        
+
         // 默认的 HTTP Client
-        
+
         services.AddHttpClient(Default);
-        
+
         // CurseForge
 
         services.AddHttpClient(CurseForgeApi).ConfigureHttpClient(c =>
@@ -82,42 +81,42 @@ public partial class NetworkService
             c.DefaultRequestHeaders.Add("x-api-key", Secrets.CurseForgeAPIKey);
             c.BaseAddress = new Uri(CurseForgeApiServer);
         });
-        
+
         // Modrinth
 
         services.AddHttpClient(ModrinthApi).ConfigureHttpClient(c =>
         {
             c.BaseAddress = new Uri(ModrinthApiServer);
         });
-        
+
         // Microsoft Entra ID
-        
+
         services.AddHttpClient(MicrosoftEntraId).ConfigureHttpClient(c =>
         {
             c.BaseAddress = new Uri(MicrosoftEntraIdServer);
         });
-        
+
         // Minecraft Service API
 
         services.AddHttpClient(MinecraftService).ConfigureHttpClient(c =>
         {
             c.BaseAddress = new Uri(MinecraftServiceServer);
         });
-        
+
         // Mojang Piston Manifest
 
         services.AddHttpClient(MojangPistonMeta).ConfigureHttpClient(c =>
         {
             c.BaseAddress = new Uri(MojangPistonMetaServer);
         });
-        
+
         // Mojang Session Server
 
         services.AddHttpClient(MojangSession).ConfigureHttpClient(c =>
         {
             c.BaseAddress = new Uri(MojangSessionServer);
         });
-        
+
         // Cache
         services.AddHttpClient(Cache)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpCacheHandler(
@@ -129,7 +128,6 @@ public partial class NetworkService
         _factory = _provider.GetRequiredService<IHttpClientFactory>();
     }
 
-    [LifecycleStop]
     private static void _Stop()
     {
         _provider?.Dispose();
@@ -192,4 +190,24 @@ public partial class NetworkService
                 });
     }
 
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "network";
+    public string Name => "网络服务";
+    public bool SupportAsync => true;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    public NetworkService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        _Stop();
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync()
+    {
+        _Start();
+        return Task.CompletedTask;
+    }
 }

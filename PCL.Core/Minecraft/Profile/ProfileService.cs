@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
@@ -14,9 +14,8 @@ using PCL.Core.Utils;
 
 namespace PCL.Core.Minecraft.Profile;
 
-[LifecycleScope("profile", "档案服务")]
 [LifecycleService(LifecycleState.Loaded)]
-public partial class ProfileService
+public class ProfileService : ILifecycleService
 {
     private static readonly ProfileManagement<McProfile> _profiles = new();
     private static readonly object _saveLock = new();
@@ -28,14 +27,12 @@ public partial class ProfileService
     public static bool IsLoaded => _profiles.IsLoaded;
     public static bool IsCreatingProfile { get; set; }
 
-    [LifecycleStart]
     private static Task _Start()
     {
         Load();
         return Task.CompletedTask;
     }
 
-    [LifecycleStop]
     private static void _Stop()
     {
         if (IsLoaded) Save();
@@ -314,5 +311,25 @@ public partial class ProfileService
             changed = true;
         }
         if (changed) Save();
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "profile";
+    public string Name => "档案服务";
+    public bool SupportAsync => true;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    private static ILifecycleService Service => Context.ServiceInstance;
+    public ProfileService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        _Stop();
+        return Task.CompletedTask;
+    }
+
+    public async Task StartAsync()
+    {
+        await _Start();
     }
 }

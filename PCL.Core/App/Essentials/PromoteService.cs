@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -16,35 +17,26 @@ namespace PCL.Core.App.Essentials;
 
 public delegate string? PromoteOperationFunction(string? arg);
 
-/// <summary>
-/// 标记一个方法，使其能够被提权进程调用，方法签名需符合 <see cref="PromoteOperationFunction"/>。
-/// </summary>
-/// <param name="name">提权操作名</param>
-[DependencyCollector<PromoteOperationFunction>("promote", AttributeTargets.Method)]
-[AttributeUsage(AttributeTargets.Method)]
-public sealed class PromoteOperationAttribute(string name) : Attribute;
-
 [LifecycleService(LifecycleState.BeforeLoading, Priority = -10)]
-[LifecycleScope("promote", "提权服务", false)]
-public sealed partial class PromoteService
+public sealed class PromoteService : ILifecycleService
 {
     private static Process? _promoteProcess;
     private static NamedPipeServerStream? _promotePipeServer;
-    
+
     private static readonly ConcurrentQueue<PromoteOperation> _PendingOperations = [];
-    
+
     private readonly record struct PromoteOperation(string Command, Action<string?>? Callback, bool DetailLog);
-    
+
     /// <summary>
     /// 提权进程是否正在运行。
     /// </summary>
     public static bool IsPromoteProcessRunning => _promoteProcess is not null;
-    
+
     /// <summary>
     /// 当前进程是否是提权进程。
     /// </summary>
     public static bool IsCurrentProcessPromoted { get; private set; }
-    
+
     private static string _GetPromotePipeName(int processId) => $"PCL_PM@{processId}";
 
     private static readonly Dictionary<string, PromoteOperationFunction> _OperationFunctions = new();
@@ -76,12 +68,12 @@ public sealed partial class PromoteService
             return operation(obj);
         });
     }
-    
+
     private const string OperationErrNotFound = "ERR_OPERATION_NOT_FOUND";
     private const string OperationErrInvalidArgument = "ERR_ILLEGAL_ARGUMENT";
     private const string OperationErrExceptionThrown = "ERR_UNHANDLED_EXCEPTION";
     private const string OperationErrEmpty = "ERR_EMPTY";
-    
+
     /// <summary>
     /// 提权进程接收到操作请求时触发的事件，接收一个字符串作为操作命令并返回一个字符串作为结果。<br/>
     /// <b>注意：如果你不知道这是做什么的，请勿覆盖默认实现。</b>请使用 <see cref="AddOperationFunction"/>。
@@ -104,7 +96,7 @@ public sealed partial class PromoteService
         };
         set;
     } = null!;
-    
+
     private static string _ShortenString(string str)
     {
 #if TRACE
@@ -115,7 +107,7 @@ public sealed partial class PromoteService
         if (str.Length <= maxLength) return str;
         return str[..maxLength] + "...";
     }
-    
+
     // 提权进程: 连接管道开始通信
     private static void _PerformAsPromoteProcess(string pid)
     {
@@ -151,7 +143,7 @@ public sealed partial class PromoteService
             Context.Trace("返回成功");
         }
     }
-    
+
     private static readonly AutoResetEvent _ActivateEvent = new(false);
 
     // 主进程: 管道连接回调
@@ -229,11 +221,10 @@ public sealed partial class PromoteService
     }
 
     private static readonly Dictionary<string, Process> _RunningProcesses = new();
-    
+
     // name: kill
     // arg: process-id [timeout]
     // return: kill result (false over timeout)
-    [PromoteOperation("kill")]
     public static string? KillProcess(string? arg)
     {
         if (arg is null) return OperationErrInvalidArgument;
@@ -252,7 +243,6 @@ public sealed partial class PromoteService
     // name: start
     // arg: path\to\executable[.] ; arguments
     // return: process id
-    [PromoteOperation("start")]
     public static string? StartProcess(string? arg)
     {
         if (arg is null) return OperationErrInvalidArgument;
@@ -290,11 +280,7 @@ public sealed partial class PromoteService
         return id;
     }
 
-    [DependencyInjectionPoint("promote", false)]
-    private static void _CollectOperationFunction(PromoteOperationFunction operation, string name)
-        => AddOperationFunction(name, operation);
 
-    [LifecycleStart]
     private static void _Start()
     {
         var args = Basics.CommandLineArguments;
@@ -304,7 +290,7 @@ public sealed partial class PromoteService
             IsCurrentProcessPromoted = true;
             // 预定义操作
             Context.Info("正在加载提权操作");
-            _CollectOperationFunction_InvokeInjection_Promote();
+            _RegisterOperations();
             AddJsonOperationFunction<ProcessStartInfo>("start-json", _StartProcessWithInfo);
             // 结束生命周期管理，启动提权操作线程
             Lifecycle.PendingLogFileName = "LastPending_Promote.log";
@@ -323,7 +309,6 @@ public sealed partial class PromoteService
         }
     }
 
-    [LifecycleStop]
     private static void _Stop()
     {
         if (_promotePipeServer is not null)
@@ -336,5 +321,31 @@ public sealed partial class PromoteService
             Context.Debug("正在结束提权进程");
             ProcessInterop.Kill(_promoteProcess, 0, true);
         }
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "promote";
+    public string Name => "提权服务";
+    public bool SupportAsync => false;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    public PromoteService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        _Stop();
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync()
+    {
+        _Start();
+        return Task.CompletedTask;
+    }
+
+    private static void _RegisterOperations()
+    {
+        AddOperationFunction("kill", KillProcess);
+        AddOperationFunction("start", StartProcess);
     }
 }

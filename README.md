@@ -43,15 +43,18 @@
 | --- | --- |
 | `Plain Craft Launchx/` | WPF executable, application startup, pages, controls, launcher modules and bundled resources |
 | `PCL.Core/` | Shared launcher services: Minecraft integration, authentication, Java discovery, configuration, storage, networking and UI foundations |
-| `PCL.Core.SourceGenerators/` | Roslyn source generators for configuration, dependency collection, service lifecycles and environment integration |
 | `PCL.Core.Test/` | MSTest tests for core services, Minecraft utilities, storage, networking and UI components |
 | `.github/workflows/` | Build, test and release automation |
 | `temp/build-release.ps1` | Local single-file release publishing and executable replacement script |
 | `build.cmd` | Windows entry point for the local release script |
 | `global.json` | .NET SDK selection and roll-forward policy |
-| `Plain Craft Launchx.slnx` | Solution containing the application, core, source generators and tests |
+| `Plain Craft Launchx.slnx` | Solution containing the application, core and tests |
 
-The application references `PCL.Core`, which uses `PCL.Core.SourceGenerators` as a build-time analyzer. `PCL.Core.Test` references the core directly.
+The application and `PCL.Core.Test` reference `PCL.Core` directly. Configuration accessors, service lifecycles and dependency registrations are ordinary C# source in the core.
+
+Configuration keys, defaults and storage sources are registered in `PCL.Core/App/Configuration/ConfigService.Registration.cs`; keep these entries in sync with accessors and group scopes in `Config.cs` and `States.cs`. Register configuration observers in `_InitializeObservers`. Lifecycle services implement `ILifecycleService` explicitly and are listed in `App/IoC/LifecycleServiceTypes.cs`, in descending priority order within each state. Register RPC functions with `RpcService.AddFunction` and elevated operations with `PromoteService.AddOperationFunction`.
+
+`PCL.Core/Build/BuildSecrets.targets` embeds build-time `PCL_*` environment variables as a binary resource when `PCL_WRITE_SECRET` exists. The resource is refreshed when those variables change; it contains no values when the flag is absent. Existing release scripts and CI environment variables continue to work.
 
 ## Getting Started
 

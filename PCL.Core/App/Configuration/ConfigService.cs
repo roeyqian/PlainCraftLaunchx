@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -16,8 +16,7 @@ namespace PCL.Core.App.Configuration;
 /// 全局配置服务。
 /// </summary>
 [LifecycleService(LifecycleState.Loading, Priority = 1919810)]
-[LifecycleScope("config", "配置")]
-public sealed partial class ConfigService
+public sealed partial class ConfigService : ILifecycleService
 {
     private static readonly Dictionary<string, ConfigItem> _Items = [];
 
@@ -31,12 +30,14 @@ public sealed partial class ConfigService
     /// <summary>
     /// 全局配置文件的版本号。
     /// </summary>
-    [ConfigItem<int>("FileVersion", 1)] public static partial int SharedVersion { get; set; }
+    public static int SharedVersion { get => SharedVersionConfig.GetValue(); set => SharedVersionConfig.SetValue(value); }
+    public static ConfigItem<int> SharedVersionConfig { get => field ??= ConfigService.GetConfigItem<int>("FileVersion"); } = null!;
 
     /// <summary>
     /// 本地配置文件的版本号。
     /// </summary>
-    [ConfigItem<int>("LocalFileVersion", 1, ConfigSource.Local)] public static partial int LocalVersion { get; set; }
+    public static int LocalVersion { get => LocalVersionConfig.GetValue(); set => LocalVersionConfig.SetValue(value); }
+    public static ConfigItem<int> LocalVersionConfig { get => field ??= ConfigService.GetConfigItem<int>("LocalFileVersion"); } = null!;
 
     /// <summary>
     /// 全局共享配置文件路径。
@@ -197,7 +198,6 @@ public sealed partial class ConfigService
     private static bool _isProvidersInitialized = false;
     private static bool _isConfigItemsInitialized = false;
 
-    [LifecycleStart]
     private static void _Start()
     {
         if (IsInitialized) return;
@@ -258,7 +258,6 @@ public sealed partial class ConfigService
 #endif
     }
 
-    [LifecycleStop]
     private static void _Stop()
     {
         // 检测是否初始化出错
@@ -275,14 +274,12 @@ public sealed partial class ConfigService
         _instanceConfigProvider?.Stop();
     }
 
-    [RegisterConfigEvent]
     public static ConfigEventRegistry SharedVersionInit => new(
         SharedVersionConfig,
         trigger: ConfigEvent.Init,
         handler: e => _UpdateConfigVersion(SharedVersionConfig, "全局", (int)e.NewValue!)
     );
 
-    [RegisterConfigEvent]
     public static ConfigEventRegistry LocalVersionInit => new(
         scope: LocalVersionConfig,
         trigger: ConfigEvent.Init,
@@ -298,4 +295,25 @@ public sealed partial class ConfigService
     }
 
     #endregion
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "config";
+    public string Name => "配置";
+    public bool SupportAsync => true;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    private static ILifecycleService Service => Context.ServiceInstance;
+    public ConfigService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        _Stop();
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync()
+    {
+        _Start();
+        return Task.CompletedTask;
+    }
 }

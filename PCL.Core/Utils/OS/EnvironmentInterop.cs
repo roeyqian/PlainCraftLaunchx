@@ -1,12 +1,27 @@
 using System;
+using System.Collections.Concurrent;
+using System.IO;
 using PCL.Core.Logging;
 using PCL.Core.Utils.Exts;
 
 namespace PCL.Core.Utils.OS;
 
-public static partial class EnvironmentInterop
+public static class EnvironmentInterop
 {
     private const string LogModule = "Environment";
+
+    private static readonly ConcurrentDictionary<string, string> SecretDictionary = _ReadBuildSecrets();
+
+    private static ConcurrentDictionary<string, string> _ReadBuildSecrets()
+    {
+        var secrets = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+        using var resource = typeof(EnvironmentInterop).Assembly.GetManifestResourceStream("PCL.BuildSecrets");
+        if (resource is null) return secrets;
+        using var reader = new BinaryReader(resource);
+        var count = reader.ReadInt32();
+        for (var i = 0; i < count; i++) secrets[reader.ReadString()] = reader.ReadString();
+        return secrets;
+    }
 
     /// <summary>
     /// 读取环境变量并使用 <see cref="StringExtension.Convert{T}"/> 将其转换为指定类型并写入目标引用。
@@ -40,10 +55,10 @@ public static partial class EnvironmentInterop
             !readEnvDebugOnly &&
 #endif
             ReadVariable($"PCL_{key}", ref value, false)
-        ) SecretDictionary[key] = value;
+        ) SecretDictionary[key] = value!;
         return value;
     }
-    
+
     /// <summary>
     /// 获取当前操作系统名称。
     /// </summary>

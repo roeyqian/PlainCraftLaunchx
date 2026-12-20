@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,9 +13,8 @@ namespace PCL.Core.App.Localization;
 /// <summary>
 ///     UI 本地化服务。
 /// </summary>
-[LifecycleScope("localization", "本地化", false)]
 [LifecycleService(LifecycleState.Loaded, Priority = 114514)]
-public sealed partial class LocalizationService
+public sealed class LocalizationService : ILifecycleService
 {
     /// <summary>
     ///     跟随系统设置的配置值。
@@ -68,7 +68,6 @@ public sealed partial class LocalizationService
         new("es-ES", "Español (España)", "es-ES", LocalizationFontProfile.Other)
     ];
 
-    [RegisterConfigEvent]
     public static ConfigEventRegistry OnLanguageConfigChanged => new(
         [
             Config.Preference.Localization.LanguageConfig,
@@ -83,7 +82,6 @@ public sealed partial class LocalizationService
     /// </summary>
     public static event Action? LanguageChanged;
 
-    [LifecycleStart]
     private static void _Start()
     {
         _systemFormatCulture = CultureInfo.CurrentCulture;
@@ -318,5 +316,26 @@ public sealed partial class LocalizationService
         {
             // 静态 API 可在生命周期服务创建前被测试调用，此时无需写入生命周期日志。
         }
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "localization";
+    public string Name => "本地化";
+    public bool SupportAsync => false;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    private static ILifecycleService Service => Context.ServiceInstance;
+    public LocalizationService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync()
+    {
+        _Start();
+        Context.DeclareStopped();
+        return Task.CompletedTask;
     }
 }

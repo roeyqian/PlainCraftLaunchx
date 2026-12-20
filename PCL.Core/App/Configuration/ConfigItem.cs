@@ -313,7 +313,7 @@ public interface ConfigItem
 
     /// <summary>
     /// 传统的用于兼容的值改变事件。<br/>
-    /// 请尽可能避免使用，而是使用 <see cref="RegisterConfigEventAttribute"/>
+    /// 请尽可能避免使用，而是在 ConfigService 的观察器注册列表中统一注册。
     /// 来声明事件观察，或使用 <see cref="Observe(ConfigObserver)"/> 和
     /// <see cref="Unobserve(ConfigObserver)"/> 来灵活管理事件。
     /// </summary>

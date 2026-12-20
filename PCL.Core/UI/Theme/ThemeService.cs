@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System;
 using System.Windows;
 using PCL.Core.App;
@@ -19,21 +20,19 @@ public delegate void ColorModeChangedEvent(bool isDarkMode, ColorTheme theme);
 /// <param name="theme">当前配色主题</param>
 public delegate void ColorThemeChangedEvent(ColorTheme theme);
 
-[LifecycleScope("theme", "主题", false)]
 [LifecycleService(LifecycleState.WindowCreating)]
-public sealed partial class ThemeService
+public sealed class ThemeService : ILifecycleService
 {
-    [AnyConfigItem<ToneProfileConfig>("UiToneProfiles", ConfigSource.Local)]
-    public static partial ToneProfileConfig ToneProfiles { get; set; }
 
-    [RegisterConfigEvent]
+    public static PCL.Core.UI.Theme.ToneProfileConfig ToneProfiles { get => ToneProfilesConfig.GetValue(); set => ToneProfilesConfig.SetValue(value); }
+    public static ConfigItem<PCL.Core.UI.Theme.ToneProfileConfig> ToneProfilesConfig { get => field ??= ConfigService.GetConfigItem<PCL.Core.UI.Theme.ToneProfileConfig>("UiToneProfiles"); } = null!;
+
     public static ConfigEventRegistry OnColorModeConfigChanged => new(
         scope: Config.Preference.Theme.ColorModeConfig,
         trigger: ConfigEvent.Update,
         handler: _ => RefreshColorMode()
     );
 
-    [RegisterConfigEvent]
     public static ConfigEventRegistry OnColorThemeConfigChanged => new(
         scope: [Config.Preference.Theme.DarkColorConfig, Config.Preference.Theme.LightColorConfig],
         trigger: ConfigEvent.Update,
@@ -55,7 +54,6 @@ public sealed partial class ThemeService
         }
     );
 
-    [LifecycleStart]
     private static void _Start()
     {
         IsDarkMode = _IsDarkMode();
@@ -260,5 +258,26 @@ public sealed partial class ThemeService
             .ToCatColor("ButtonHover").Apply();
         Lifecycle.CurrentApplication.Resources["TitleStarfieldVisibility"] =
             CurrentTheme == ColorTheme.ClearSkyBlue ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "theme";
+    public string Name => "主题";
+    public bool SupportAsync => false;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    private static ILifecycleService Service => Context.ServiceInstance;
+    public ThemeService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync()
+    {
+        _Start();
+        Context.DeclareStopped();
+        return Task.CompletedTask;
     }
 }

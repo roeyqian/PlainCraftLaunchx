@@ -25,8 +25,7 @@ namespace PCL.Core.App.Essentials;
 public delegate void CommandHandler(CommandLine model, bool isCallback);
 
 [LifecycleService(LifecycleState.BeforeLoading, Priority = int.MaxValue)]
-[LifecycleScope("startup", "基本信息", false)]
-public sealed partial class StartupService
+public sealed class StartupService : ILifecycleService
 {
     private static Exception _GetUninitializedException() => new InvalidOperationException("Not initialized");
 
@@ -82,7 +81,6 @@ public sealed partial class StartupService
         }
     }
 
-    [LifecycleStart]
     private static void _LogBasicInfo()
     {
         var info = new StringBuilder();
@@ -110,7 +108,6 @@ public sealed partial class StartupService
         };
     }
 
-    [LifecycleStart]
     private static void _ParseCommandLineArgs()
     {
         IEnumerable<SubcommandDefinition> subcommands = [
@@ -133,7 +130,6 @@ public sealed partial class StartupService
         CommandLine = c;
     }
 
-    [RegisterRpc("cli")]
     public static RpcResponse OnRpcCommand(string? argument, string? content, bool indent)
     {
         if (content is null) return RpcResponse.Err("Must provide valid JSON model");
@@ -155,5 +151,26 @@ public sealed partial class StartupService
             return RpcResponse.Err($"Invalid JSON: {ex.Message}");
         }
         return RpcResponse.EmptySuccess;
+    }
+
+    // Lifecycle entry points. Keep startup and shutdown order explicit.
+    public string Identifier => "startup";
+    public string Name => "基本信息";
+    public bool SupportAsync => false;
+
+    private static LifecycleContext Context { get => field ?? throw new InvalidOperationException("Not initialized"); set; } = null!;
+    public StartupService() { Context = Lifecycle.GetContext(this); }
+
+    public Task StopAsync()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync()
+    {
+        _LogBasicInfo();
+        _ParseCommandLineArgs();
+        Context.DeclareStopped();
+        return Task.CompletedTask;
     }
 }
