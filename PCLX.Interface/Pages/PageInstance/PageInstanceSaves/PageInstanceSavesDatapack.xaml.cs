@@ -95,7 +95,6 @@ public partial class PageInstanceSavesDatapack : IRefreshable
     {
         var res = new ModLocalComp.CompLocalLoaderData();
         res.gameVersion = PageInstanceLeft.McInstance;
-        res.frm = null;
         res.loaders = new[] { ModComp.CompLoaderType.Minecraft }.ToList();
         res.compPath = Path.Combine(PageInstanceSavesLeft.currentSave, "datapacks");
         res.compType = ModComp.CompType.DataPack;
@@ -1521,7 +1520,7 @@ public partial class PageInstanceSavesDatapack : IRefreshable
     {
         var selected = ModLocalComp.compResourceListLoader.output
             .Where(m => selectedDatapacks.Contains(m.RawPath) && m.Comp is not null).Select(i => i.Comp).ToList();
-        ModComp.CompFavorites.ShowMenu(selected, (UIElement)sender);
+        CompPresentation.ShowFavoritesMenu(selected, (UIElement)sender);
     }
 
     // 分享

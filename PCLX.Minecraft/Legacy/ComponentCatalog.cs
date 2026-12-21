@@ -1,4 +1,5 @@
 namespace PCL;
+
 public static class ComponentCatalog
 {
     public static ModLoader.LoaderTask<int, List<ModComp.CompFile>> dlFabricApiLoader = new("Fabric API List Loader",

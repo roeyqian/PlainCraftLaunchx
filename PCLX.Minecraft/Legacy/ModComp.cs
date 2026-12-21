@@ -8,10 +8,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Media;
 using Dapper;
 using Microsoft.Data.Sqlite;
 using PCLX.Core.App;
@@ -22,7 +18,8 @@ using PCL.Network;
 using PCL.Network.Loaders;
 using ProtoBuf;
 using PCLX.Core.App.Localization;
-using PCLX.Interface.UI;
+using PCLX.Core.Interaction;
+using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
 
 namespace PCL;
 
@@ -338,104 +335,6 @@ public static class ModComp
         }
 
         /// <summary>
-        ///     显示收藏菜单。
-        /// </summary>
-        /// <param name="project"></param>
-        /// <param name="pos"></param>
-        public static void ShowMenu(CompProject project, UIElement pos, Action closedCallBack = null)
-        {
-            var body = new ContextMenu();
-            foreach (var i in FavoritesList)
-            {
-                var item = new MyMenuItem();
-                item.MaxWidth = 240d;
-                var hasFavs = i.Favs.Contains(project.Id);
-                if (hasFavs)
-                {
-                    item.Header = Lang.Text("Download.Comp.Detail.Favorites.UnfavoriteContextMenu", i.Name);
-                    item.SvgIcon = "lucide/heart-filled";
-                }
-                else
-                {
-                    item.Header = Lang.Text("Download.Comp.Detail.Favorites.FavoriteContextMenu", i.Name);
-                    item.SvgIcon = "lucide/heart";
-                }
-
-                item.Click += (_, _) =>
-                {
-                    try
-                    {
-                        if (hasFavs)
-                        {
-                            i.Favs.Remove(project.Id);
-                            HintService.Hint(Lang.Text("Download.Comp.Detail.Favorites.Remove", project.TranslatedName, i.Name), HintType.Success);
-                        }
-                        else
-                        {
-                            i.Favs.Add(project.Id);
-                            HintService.Hint(Lang.Text("Download.Comp.Detail.Favorites.Add", project.TranslatedName, i.Name), HintType.Success);
-                        }
-
-                        Save();
-                    }
-                    catch (Exception ex)
-                    {
-                        ModBase.Log(ex, "[CompFavorites] 改变收藏项出错");
-                    }
-                };
-                body.Items.Add(item);
-            }
-
-            body.Closed += (_, _) => closedCallBack?.Invoke();
-            body.Placement = PlacementMode.Bottom;
-            body.PlacementTarget = pos;
-            body.IsOpen = true;
-        }
-
-        /// <summary>
-        ///     显示收藏菜单。
-        /// </summary>
-        public static void ShowMenu(List<CompProject> project, UIElement pos, Action closedCallBack = null)
-        {
-            var body = new ContextMenu();
-            foreach (var i in FavoritesList)
-            {
-                var item = new MyMenuItem
-                {
-                    MaxWidth = 240d,
-                    Header = Lang.Text("Download.Comp.Detail.Favorites.FavoriteContextMenu", i.Name),
-                    SvgIcon = "lucide/heart"
-                };
-                item.Click += (_, _) =>
-                {
-                    try
-                    {
-                        var count = i.Favs.Count;
-                        project.Select(p => p.Id).ToList().ForEach(x => i.Favs.Add(x));
-                        Save();
-                        var successCount = i.Favs.Count - count;
-                        var failedCount = project.Count - successCount;
-                        HintService.Hint(
-                            Lang.Text(failedCount > 0
-                                ? "Download.Comp.Detail.Favorites.BulkAddWithFailures"
-                                : "Download.Comp.Detail.Favorites.BulkAdd", successCount, i.Name, failedCount),
-                            HintType.Success);
-                    }
-                    catch (Exception ex)
-                    {
-                        ModBase.Log(ex, "[CompFavorites] 改变收藏项出错");
-                    }
-                };
-                body.Items.Add(item);
-            }
-
-            body.Closed += (_, _) => closedCallBack?.Invoke();
-            body.Placement = PlacementMode.Bottom;
-            body.PlacementTarget = pos;
-            body.IsOpen = true;
-        }
-
-        /// <summary>
         ///     保存收藏夹数据
         /// </summary>
         public static void Save()
@@ -623,71 +522,6 @@ public static class ModComp
 
     #endregion
 
-    #region CompClipboard | 剪贴板识别
-
-    public class CompClipboard
-    {
-        // 剪贴板已读取内容
-        public static string? currentText;
-
-        // 识别剪贴板内容
-        public static void GetClipboardResource()
-        {
-            string? text = null;
-            ModBase.RunInUiWait(() => text = Clipboard.GetText());
-
-            if (string.IsNullOrEmpty(text) || text == currentText) return;
-            currentText = text;
-
-            // 在新线程中处理网络请求
-            ModBase.RunInNewThread(() =>
-            {
-                try
-                {
-                    var projectId = ResolveLinkToProjectId(text);
-
-                    if (string.IsNullOrEmpty(projectId)) return;
-                    ModBase.Log($"[Clipboard] Found ProjectId: {projectId}");
-
-                    // 3. UI 交互：跳转到详情页
-                    System.Windows.Application.Current.Dispatcher.BeginInvoke(new Func<Task>(async () =>
-                    {
-                        if (ModMain.MyMsgBox(
-                                Lang.Text("Download.Comp.Detail.Clipboard.Detected.Message"),
-                                Lang.Text("Download.Comp.Detail.Clipboard.Detected.Title"),
-                                Lang.Text("Common.Action.Confirm"), Lang.Text("Common.Action.Cancel"),
-                                forceWait: true) == 1)
-                        {
-                            HintService.Hint(Lang.Text("Download.Comp.Detail.Clipboard.Fetching"));
-
-                            var ids = new List<string> { projectId };
-                            var compProjects = await CompRequest.GetCompProjectsByIdsAsync(ids);
-
-                            if (compProjects.Count == 0)
-                            {
-                                HintService.Hint(Lang.Text("Download.Comp.Detail.Clipboard.InvalidContent"),
-                                    HintType.Error);
-                                return;
-                            }
-
-                            ModMain.frmMain.PageChange(new FormMain.PageStackData
-                            {
-                                page = FormMain.PageType.CompDetail,
-                                additional = (compProjects.First(), new List<string>(), string.Empty, CompLoaderType.Any,
-                                    CompType.Any, null)
-                            });
-                        }
-                    }));
-                }
-                catch (Exception ex)
-                {
-                    ModBase.Log(ex, "Error processing clipboard resource");
-                }
-            }, "Clipboard Resource Processing");
-        }
-    }
-
-    #endregion
 
     #region CompDatabase | Mod 数据库
 
@@ -1479,7 +1313,7 @@ public static class ModComp
             {
                 if (ex.Message.Contains("404"))
                 {
-                    ModMain.MyMsgBox(Lang.Text("Download.Comp.Detail.DescriptionNoTranslation"), Lang.Text("Download.Comp.Detail.DescriptionTranslationFailed"), Lang.Text("Download.Comp.Detail.KnownButton"));
+                    MsgBoxWrapper.Show(Lang.Text("Download.Comp.Detail.DescriptionNoTranslation"), Lang.Text("Download.Comp.Detail.DescriptionTranslationFailed"), MsgBoxTheme.Info, true, Lang.Text("Download.Comp.Detail.KnownButton"));
                     return null;
                 }
 
@@ -1528,191 +1362,6 @@ public static class ModComp
                 json["Drops"] = new JsonArray(Drops.Select(i => (JsonNode)i).ToArray());
             json["CacheTime"] = DateTime.Now; // 用于检查缓存时间
             return json;
-        }
-
-        /// <summary>
-        ///     将当前工程信息实例化为控件。
-        /// </summary>
-        /// <param name="showQuickDownload">是否在卡片右侧显示快速下载按钮（仅搜索结果页应传 true）。</param>
-        public MyVirtualizingElement<MyCompItem> ToCompItem(bool showMcVersionDesc, bool showLoaderDesc,
-            bool showQuickDownload = false)
-        {
-            // --- 1. 获取版本描述 (核心算法优化) ---
-            string gameVersionDescription;
-            if (Drops is null || !Drops.Any())
-            {
-                gameVersionDescription = Lang.Text("Download.Comp.Detail.CompItem.SnapshotOnly");
-            }
-            else
-            {
-                var segments = new List<string>();
-                var isOld = false;
-
-                for (var i = 0; i < Drops.Count; i++)
-                {
-                    int startDrop = Drops[i], endDrop = Drops[i];
-
-                    if (startDrop < 100)
-                    {
-                        if (segments.Any() && !isOld) break;
-                        isOld = true;
-                    }
-
-                    // 查找连续的版本段
-                    for (var ii = i + 1; ii < Drops.Count; ii++)
-                    {
-                        if (ModDownload.AllDrops is null || ModDownload.AllDrops.IndexOf(Drops[ii]) !=
-                            ModDownload.AllDrops.IndexOf(endDrop) + 1) break;
-                        endDrop = Drops[ii];
-                        i = ii;
-                    }
-
-                    // 将段转为文本的逻辑
-                    var startName = McInstanceInfo.DropToVersion(startDrop);
-                    var endName = McInstanceInfo.DropToVersion(endDrop);
-
-                    if (startDrop == endDrop)
-                    {
-                        segments.Add(startName);
-                    }
-                    else if (ModDownload.AllDrops?.Any() == true && startDrop >= ModDownload.AllDrops.First())
-                    {
-                        if (endDrop < 100)
-                        {
-                            segments.Clear();
-                            segments.Add(Lang.Text("Download.Comp.Detail.CompItem.AllVersions"));
-                            break;
-                        }
-
-                        segments.Add(endName + "+");
-                    }
-                    else if (endDrop < 100)
-                    {
-                        segments.Add(startName + "-");
-                        break;
-                    }
-                    else if (ModDownload.AllDrops is null ||
-                             ModDownload.AllDrops.IndexOf(endDrop) - ModDownload.AllDrops.IndexOf(startDrop) == 1)
-                    {
-                        segments.Add($"{startName}, {endName}");
-                    }
-                    else
-                    {
-                        segments.Add($"{startName}~{endName}");
-                    }
-                }
-
-                gameVersionDescription = string.Join(", ", segments);
-            }
-
-            // --- 2. 获取 Mod 加载器描述 (使用 Switch 表达式) ---
-            var modLoadersForDesc = ModLoaders.ToList();
-            if (Config.Download.Comp.IgnoreQuilt) modLoadersForDesc.Remove(CompLoaderType.Quilt);
-
-            var (fullDesc, partDesc) = modLoadersForDesc.Count switch
-            {
-                0 => ModLoaders.Count == 1 ? (Lang.Text("Download.Comp.Type.Only", ModLoaders.Single().ToString()), ModLoaders.Single().ToString()) : (Lang.Text("Download.Comp.Type.Unknown"), ""),
-                1 => (Lang.Text("Download.Comp.Type.Only", modLoadersForDesc.Single().ToString()), modLoadersForDesc.Single().ToString()),
-                _ => GetMultiLoaderDesc()
-            };
-
-            // 局部函数处理复杂的“任意”判断逻辑
-            (string, string) GetMultiLoaderDesc()
-            {
-                var newestDrop = Drops?.FirstOrDefault() ?? 9999;
-                var isAny = ModLoaders.Contains(CompLoaderType.Forge) &&
-                            (newestDrop < 140 || ModLoaders.Contains(CompLoaderType.Fabric)) &&
-                            (newestDrop < 200 || ModLoaders.Contains(CompLoaderType.NeoForge)) &&
-                            (newestDrop < 140 || ModLoaders.Contains(CompLoaderType.Quilt) ||
-                             Config.Download.Comp.IgnoreQuilt);
-
-                var joined = string.Join(" / ", modLoadersForDesc);
-                return isAny ? (Lang.Text("Download.Comp.Type.Any"), "") : (joined, joined);
-            }
-
-            // --- 3. 实例化 UI (精简布局逻辑) ---
-            return new MyVirtualizingElement<MyCompItem>(() =>
-                {
-                    var newItem = new MyCompItem { Tag = this };
-                    ApplyLogoToMyImage(newItem.PathLogo);
-
-                    var title = GetControlTitle(true);
-                    newItem.Title = title.Key;
-
-                    if (string.IsNullOrEmpty(title.Value))
-                        ((StackPanel)newItem.LabTitleRaw.Parent).Children.Remove(newItem.LabTitleRaw);
-                    else
-                        newItem.SubTitle = title.Value;
-
-                    newItem.Tags = Tags;
-                    newItem.Description = Description.Replace("\r", "").Replace("\n", "");
-                    newItem.ShowDownloadBtn = showQuickDownload;
-
-                    // 下边栏逻辑切换
-                    newItem.LabVersion.Text = (showMcVersionDesc, showLoaderDesc) switch
-                    {
-                        (true, true) =>
-                            $"{(string.IsNullOrEmpty(partDesc) ? "" : partDesc + " ")}{gameVersionDescription}",
-                        (true, false) => gameVersionDescription,
-                        (false, true) => fullDesc,
-                        _ => "" // 处理隐藏逻辑见下
-                    };
-
-                    if (!showMcVersionDesc && !showLoaderDesc)
-                    {
-                        ((Grid)newItem.SvgIconVersion.Parent).Children.Remove(newItem.SvgIconVersion);
-                        ((Grid)newItem.LabVersion.Parent).Children.Remove(newItem.LabVersion);
-                        newItem.ColumnVersion1.Width = new GridLength(0);
-                        newItem.ColumnVersion2.MaxWidth = 0;
-                        newItem.ColumnVersion3.Width = new GridLength(0);
-                    }
-
-                    newItem.LabSource.Text = FromCurseForge ? "CurseForge" : "Modrinth";
-
-                    if (LastUpdate is not null)
-                    {
-                        newItem.LabTime.Text = Lang.TimeSpan(LastUpdate.Value - DateTime.Now, 1);
-                    }
-                    else
-                    {
-                        newItem.LabTime.Visibility = Visibility.Collapsed;
-                        newItem.ColumnTime1.Width =
-                            newItem.ColumnTime2.Width = newItem.ColumnTime3.Width = new GridLength(0);
-                    }
-
-                    // 下载量数值缩写
-                    newItem.LabDownload.Text = Lang.CompactNumber(DownloadCount);
-
-                    return newItem;
-                })
-                { Height = 64 };
-        }
-
-        public MyListItem ToListItem()
-        {
-            var result = new MyListItem
-            {
-                Title = TranslatedName,
-                Info = Description.Replace("\r", "").Replace("\n", ""),
-                Logo = string.IsNullOrEmpty(LogoUrl) ? $"{ModBase.pathImage}Icons/NoIcon.png" : LogoUrl,
-                Tags = Tags,
-                Tag = this,
-                LogoCornerRadius = new CornerRadius(6)
-            };
-            return result;
-        }
-
-        public void ApplyLogoToMyImage(MyImage img)
-        {
-            if (string.IsNullOrEmpty(LogoUrl))
-            {
-                img.Source = ModBase.pathImage + "Icons/NoIcon.png";
-            }
-            else
-            {
-                img.Source = LogoUrl;
-                img.FallbackSource = ModDownload.DlSourceModGet(LogoUrl);
-            }
         }
 
         public KeyValuePair<string, string> GetControlTitle(bool hasModLoaderDescription)
@@ -3245,75 +2894,6 @@ public static class ModComp
             return json;
         }
 
-        /// <summary>
-        ///     将当前文件信息实例化为控件。
-        /// </summary>
-        public MyVirtualizingElement<MyListItem> ToListItem(MyListItem.ClickEventHandler onClick,
-            MyIconButton.ClickEventHandler? onSaveClick = null,
-            bool badDisplayName = false)
-        {
-            return new MyVirtualizingElement<MyListItem>(() =>
-                {
-                    // 1. 获取基础描述信息
-                    var title = badDisplayName ? FileName : DisplayName;
-                    var info = new List<string>();
-
-                    // 2. 填充信息列表
-                    if (title != FileName.BeforeLast("."))
-                        info.Add(FileName.BeforeLast("."));
-
-                    if (Dependencies.Any())
-                        info.Add(Lang.Text("Download.Comp.Detail.FileList.DependencyCount", Dependencies.Count()));
-
-                    // 简化后的游戏版本逻辑喵
-                    var snapshotKeywords = new[] { "w", "snapshot", "rc", "pre", "experimental", "-" };
-                    if (GameVersions.All(ver =>
-                            !ver.Contains('.') || snapshotKeywords.Any(s => ver.ContainsF(s, true))))
-                        info.Add(Lang.Text("Download.Comp.Detail.FileList.GameVersion", string.Join("、", GameVersions)));
-
-                    if (DownloadCount > 0)
-                        info.Add(Lang.Text("Common.Format.DownloadCount", Lang.CompactNumber(DownloadCount)));
-
-                    info.Add(Lang.Text("Download.Comp.Detail.FileList.Updated", Lang.TimeSpan(ReleaseDate - DateTime.Now)));
-
-                    if (Status != CompFileStatus.Release)
-                        info.Add(StatusDescription);
-
-                    // 3. 建立控件
-                    var newItem = new MyListItem
-                    {
-                        Title = title,
-                        SnapsToDevicePixels = true,
-                        Height = 42,
-                        Type = MyListItem.CheckType.Clickable,
-                        Tag = this,
-                        Info = string.Join("  |  ", info),
-                        // 使用 switch 表达式精简 Logo 选择喵！
-                        Logo = Status switch
-                        {
-                            CompFileStatus.Release => ModBase.pathImage + "Icons/R.png",
-                            CompFileStatus.Beta => ModBase.pathImage + "Icons/B.png",
-                            _ => ModBase.pathImage + "Icons/A.png"
-                        }
-                    };
-                    newItem.Click += onClick;
-
-                    // 4. 建立另存为按钮
-                    if (onSaveClick is not null)
-                    {
-                        var btnSave = new MyIconButton { SvgIcon = "lucide/save", ToolTip = Lang.Text("Download.Version.SaveAs") };
-                        ToolTipService.SetPlacement(btnSave, PlacementMode.Center);
-                        ToolTipService.SetVerticalOffset(btnSave, 30);
-                        ToolTipService.SetHorizontalOffset(btnSave, 2);
-                        btnSave.Click += onSaveClick;
-                        newItem.Buttons = new[] { btnSave };
-                    }
-
-                    return newItem;
-                })
-                { Height = 42 };
-        }
-
         public override string ToString()
         {
             return $"{Id}: {FileName}";
@@ -3488,169 +3068,9 @@ public static class ModComp
         var result = sanitized.ToString().Trim();
         return result is "" or "." or ".." ? "download" : result;
     }
+    #region 快速下载业务逻辑
 
-    #region 快速下载（资源卡片下载按钮）
-
-    /// <summary>
-    /// 资源卡片的快速下载入口：按 <see cref="Config.Download.Comp.QuickDownloadBehavior"/> 指定的行为，
-    /// 下载该资源最新（优先 Release、其次最新发布）的兼容版本到目标实例或文件夹。
-    /// 由 <see cref="MyCompItem"/> 上的快速下载按钮调用。快速下载不会自动安装前置。
-    /// </summary>
-    public static void QuickDownload(CompProject project)
-    {
-        ModBase.RunInNewThread(() =>
-        {
-            try
-            {
-                HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.Loading"), HintType.Info);
-                var files = FilterFilesByType(
-                    CompFilesGet(project.Id, project.FromCurseForge).Where(f => f.Available).ToList(),
-                    project.Type);
-                if (files.Count == 0)
-                {
-                    HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.NoFile"), HintType.Info);
-                    return;
-                }
-
-                var behavior = Config.Download.Comp.QuickDownloadBehavior;
-                if (behavior == 0)
-                {
-                    // 总是询问：弹「方式选择」
-                    int? choice = ModBase.RunInUiWait(() =>
-                    {
-                        var options = new List<IMyRadio>
-                        {
-                            new MyRadioBox { Text = Lang.Text("Download.Comp.QuickDownload.ChooseMethod.CurrentInstance") },
-                            new MyRadioBox { Text = Lang.Text("Download.Comp.QuickDownload.ChooseMethod.AskInstance") },
-                            new MyRadioBox { Text = Lang.Text("Download.Comp.QuickDownload.ChooseMethod.AskPath") }
-                        };
-                        return ModMain.MyMsgBoxSelect(options,
-                            Lang.Text("Download.Comp.QuickDownload.ChooseMethod.Title"),
-                            button1: Lang.Text("Common.Action.Continue"),
-                            button2: Lang.Text("Common.Action.Cancel"));
-                    });
-                    if (choice is null) return; // 用户取消
-                    behavior = choice.Value + 1; // 0→1 当前实例, 1→2 选实例, 2→3 选路径
-                }
-
-                switch (behavior)
-                {
-                    case 1: // 下载到当前选中实例
-                        _QuickDownloadToInstance(project, files, ModInstanceList.McMcInstanceSelected);
-                        break;
-                    case 2: // 询问并下载到选择的实例
-                    {
-                        var instances = _QuickDownloadPickInstances(project, files);
-                        if (instances is null) return;
-                        var startedTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                        foreach (var instance in instances)
-                            _QuickDownloadToInstance(project, files, instance, startedTargets);
-                        break;
-                    }
-                    case 3: // 询问并下载到一个路径
-                        _QuickDownloadToFolder(project, files);
-                        break;
-                }
-            }
-            catch (Exception ex)
-            {
-                ModBase.Log(
-                    ex,
-                    "[Comp] 快速下载失败",
-                    ModBase.LogLevel.Feedback,
-                    userSummary: Lang.Text("Minecraft.Comp.Error.OperationFailed"));
-            }
-        }, "Comp QuickDownload");
-    }
-
-    /// <summary>下载到指定实例的最新兼容版本。</summary>
-    private static void _QuickDownloadToInstance(CompProject project, List<CompFile> files, McInstance? instance,
-        ISet<string>? startedTargets = null)
-    {
-        if (instance is null)
-        {
-            HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.NoInstance"), HintType.Info);
-            return;
-        }
-        if (!instance.IsLoaded) instance.Load();
-        var compatible = files
-            .Where(f => IsInstanceSuitableForFile(instance, f, _ResolveLoaders(f, project)))
-            .ToList();
-        var file = _PickLatestFile(compatible);
-        if (file is null)
-        {
-            HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.NoCompatibleFile"), HintType.Info);
-            return;
-        }
-        var folder = instance.PathIndie + _GetSubFolder(project.Type);
-        Directory.CreateDirectory(folder);
-        var target = Path.Combine(folder, CompFileNameGet(project, file));
-        //只下载一次，避免并发写同一文件
-        if (startedTargets is not null && !startedTargets.Add(target))
-            return;
-        _StartQuickDownload(file, target);
-        HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.DownloadStarted", project.RawName), HintType.Success);
-    }
-
-    /// <summary>弹实例列表让用户选择，返回选中的实例（兼容者优先、当前选中实例居首）；取消或无兼容实例返回 null。</summary>
-    private static List<McInstance>? _QuickDownloadPickInstances(CompProject project, List<CompFile> files)
-    {
-        var needLoad = ModInstanceList.mcInstanceListLoader.State != PCLX.Core.Utils.LoadState.Finished;
-        if (needLoad)
-        {
-            HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.Loading"), HintType.Info);
-            ModLoader.LoaderFolderRun(ModInstanceList.mcInstanceListLoader, ModFolder.mcFolderSelected,
-                ModLoader.LoaderFolderRunType.ForceRun, 1, "versions\\", true);
-        }
-        var compatible = ModInstanceList.mcInstanceList.Values
-            .SelectMany(l => l)
-            .Where(v => v is not null && files.Any(f => IsInstanceSuitableForFile(v, f, _ResolveLoaders(f, project))))
-            .ToList();
-        if (compatible.Count == 0)
-        {
-            HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.NoCompatibleInstance"), HintType.Info);
-            return null;
-        }
-        // 当前选中实例排首位（呼应 issue「第一行应为当前所选实例」）
-        var current = ModInstanceList.McMcInstanceSelected;
-        if (current is not null)
-            compatible = compatible
-                .OrderBy(v => v == current ? 0 : 1)
-                .ThenBy(v => v.Name)
-                .ToList();
-        var indices = ModBase.RunInUiWait(() =>
-        {
-            var options = compatible
-                .Select(v => new MyListItem { Title = v.Name })
-                .ToList();
-            return ModMain.MyMsgBoxMultiSelect(options,
-                Lang.Text("Download.Comp.QuickDownload.ChooseInstance.Title"),
-                button1: Lang.Text("Common.Action.Continue"),
-                button2: Lang.Text("Common.Action.Cancel"));
-        });
-        if (indices is null) return null;
-        return indices.Select(i => compatible[i]).ToList();
-    }
-
-    /// <summary>下载最新版本到用户选择的文件夹。</summary>
-    private static void _QuickDownloadToFolder(CompProject project, List<CompFile> files)
-    {
-        var file = _PickLatestFile(files);
-        if (file is null)
-        {
-            HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.NoFile"), HintType.Info);
-            return;
-        }
-        var saveFolder = ModBase.RunInUiWait(() =>
-            SystemDialogs.SelectFolder(Lang.Text("Download.Comp.QuickDownload.Hint.SelectFolder")));
-        if (string.IsNullOrWhiteSpace(saveFolder)) return; // 取消
-        var target = Path.Combine(saveFolder, CompFileNameGet(project, file));
-        _StartQuickDownload(file, target);
-        HintService.Hint(Lang.Text("Download.Comp.QuickDownload.Hint.DownloadStarted", project.RawName), HintType.Success);
-    }
-
-    /// <summary>构造并启动单文件下载任务（与详情页 Save_Click 末段一致）。</summary>
-    private static void _StartQuickDownload(CompFile file, string target)
+    public static ModLoader.LoaderCombo<int> CreateQuickDownloadLoader(CompFile file, string target)
     {
         var desc = file.Type switch
         {
@@ -3691,18 +3111,10 @@ public static class ModComp
                 Lang.Text("Download.Comp.Detail.CleanCache"),
                 _ => System.IO.File.Delete(target)));
         }
-        var loader = new ModLoader.LoaderCombo<int>(loaderName, loaders)
-        {
-            OnStateChanged = ModDownloadLib.LoaderStateChangedHintOnly
-        };
-        loader.Start(1);
-        ModLoader.LoaderTaskbarAdd(loader);
-        ModMain.frmMain.BtnExtraDownload.ShowRefresh();
-        ModMain.frmMain.BtnExtraDownload.Ribble();
+        return new ModLoader.LoaderCombo<int>(loaderName, loaders);
     }
 
-    /// <summary>根据资源类型返回实例内的目标子文件夹（与 Save_Click 一致）。</summary>
-    private static string _GetSubFolder(CompType type) => type switch
+    public static string GetSubFolder(CompType type) => type switch
     {
         CompType.Mod => "mods\\",
         CompType.ResourcePack => "resourcepacks\\",
@@ -3711,37 +3123,29 @@ public static class ModComp
         _ => ""
     };
 
-    /// <summary>取文件自身声明的加载器，缺失时回退到工程的加载器。</summary>
-    private static List<CompLoaderType> _ResolveLoaders(CompFile file, CompProject project)
+    public static List<CompLoaderType> ResolveLoaders(CompFile file, CompProject project)
         => file.ModLoaders.Count > 0 ? file.ModLoaders : project.ModLoaders;
 
-    /// <summary>
-    /// 按资源类型筛选文件，与详情页 GetResults 一致：Modrinth 会返回 Mod / 服务端插件 / 数据包混合的列表，
-    /// 需过滤回当前类型，避免快速下载到另一种产物。光影与资源包不筛（原版光影以资源包格式发布）。
-    /// </summary>
-    private static List<CompFile> FilterFilesByType(List<CompFile> files, CompType type)
+    public static List<CompFile> FilterFilesByType(List<CompFile> files, CompType type)
     {
         if (type == CompType.Shader || type == CompType.ResourcePack)
             return files;
         return files.Where(f => f.Type == type).ToList();
     }
 
-    /// <summary>判断某实例是否兼容该文件（基于 Save_Click 的 isVersionSuitable，补全了 Quilt 判定）。</summary>
     public static bool IsInstanceSuitableForFile(McInstance? version, CompFile file, List<CompLoaderType> allowedLoaders)
     {
         if (version is null) return false;
         if (!version.IsLoaded) version.Load();
 
-        // 只对 Mod 和数据包进行版本检测
         if (file.Type == CompType.Mod || file.Type == CompType.DataPack)
             if (file.GameVersions.Any(v => v.Contains(".")) &&
                 !file.GameVersions.Any(v => v.Contains(".") && v == version.Info.VanillaName))
                 return false;
 
-        // 加载器判定
-        if (allowedLoaders.Count == 0) return true; // 无要求
+        if (allowedLoaders.Count == 0) return true;
         if (allowedLoaders.Contains(CompLoaderType.Forge) && version.Info.HasForge) return true;
-        if (allowedLoaders.Contains(CompLoaderType.Forge) && version.Info.HasCleanroom) 
+        if (allowedLoaders.Contains(CompLoaderType.Forge) && version.Info.HasCleanroom)
             return true;
         if (allowedLoaders.Contains(CompLoaderType.Fabric) &&
             (version.Info.HasFabric || version.Info.HasLegacyFabric)) return true;
@@ -3751,8 +3155,7 @@ public static class ModComp
         return false;
     }
 
-    /// <summary>挑选最新文件：优先 Release，其次按发布日期最新。compatFilter 为空时不做兼容过滤。</summary>
-    private static CompFile? _PickLatestFile(List<CompFile> files, Func<CompFile, bool>? compatFilter = null)
+    public static CompFile? PickLatestFile(List<CompFile> files, Func<CompFile, bool>? compatFilter = null)
     {
         var candidates = (compatFilter is null ? files : files.Where(compatFilter)).ToList();
         if (candidates.Count == 0) return null;
@@ -3763,67 +3166,5 @@ public static class ModComp
     }
 
     #endregion
-
-    /// <summary>
-    /// 预载包含大量 CompFile 的卡片，添加必要的元素和前置列表。
-    /// 前置列表（必要 / 可选）会被放入可折叠栏：必要前置默认展开，可选前置默认收起。
-    /// </summary>
-    public static void CompFilesCardPreload(StackPanel stack, List<CompFile> files)
-    {
-        // 获取卡片对应的前置 ID
-        // 如果为整合包就不会有 Dependencies 信息，所以不用管
-        var deps = files.SelectMany(f => f.Dependencies).Distinct().ToList();
-        var optionalDeps = files.SelectMany(f => f.OptionalDependencies).Distinct().ToList();
-        if (!deps.Any() && !optionalDeps.Any())
-            return;
-
-        // 必要前置：默认展开
-        _AddDependencyBar(stack, deps,
-            Lang.Text("Download.Comp.Detail.FileList.RequiredDependencies"), collapsed: false);
-        // 可选前置：默认收起（库 Mod 可能有大量可选前置，参见 Issue #2873）
-        _AddDependencyBar(stack, optionalDeps,
-            Lang.Text("Download.Comp.Detail.FileList.OptionalDependencies"), collapsed: true);
-
-        // 添加结尾间隔（版本列表标题）
-        stack.Children.Add(new TextBlock
-        {
-            Text = Lang.Text("Download.Comp.Detail.FileList.VersionList"), FontSize = 14d,
-            HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(6d, 12d, 0d, 5d)
-        });
-    }
-
-    /// <summary>
-    /// 将一组前置依赖（按工程 ID）渲染为一个可折叠栏并加入 <paramref name="stack"/>。
-    /// 仅保留在 compProjectCache 中有信息的前置；若过滤后为空则不添加任何折叠栏。
-    /// </summary>
-    /// <param name="collapsed">是否默认收起。前置 item 全部加入即可，靠 MyVirtualizingElement 在可见时才实例化。</param>
-    private static void _AddDependencyBar(StackPanel stack, List<string> depIds, string title, bool collapsed)
-    {
-        if (depIds is null || !depIds.Any())
-            return;
-
-        depIds.Sort();
-        var projects = new List<CompProject>();
-        foreach (var dep in depIds)
-        {
-            if (compProjectCache.TryGetValue(dep, out var project))
-                projects.Add(project);
-            else
-                ModBase.Log($"[Comp] 未找到 ID {dep} 的前置信息", ModBase.LogLevel.Debug);
-        }
-        if (!projects.Any())
-            return;
-
-        var bar = new MyCollapseBar
-        {
-            Title = $"{title} ({projects.Count})",
-            IsCollapsed = collapsed
-        };
-        foreach (var project in projects)
-            bar.ContentPanel.Children.Add(project.ToCompItem(false, false));
-
-        stack.Children.Add(bar);
-    }
-
     #endregion
 }

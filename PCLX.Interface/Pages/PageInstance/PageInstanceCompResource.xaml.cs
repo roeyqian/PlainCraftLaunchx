@@ -172,13 +172,24 @@ public partial class PageInstanceCompResource : IRefreshable
     {
         var res = new ModLocalComp.CompLocalLoaderData();
         res.gameVersion = PageInstanceLeft.McInstance;
-        res.frm = this;
+        res.currentFolderPath = CurrentFolderPath;
+        res.isPathUpdating = path => updatingVersions.Contains(path);
+        res.onProgressVisibilityChanged = visible => ModBase.RunInUi(() => Load.ShowProgress = visible);
+        res.onStatusTextChanged = text => ModBase.RunInUiWait(() => Load.Text = text);
+        res.onReloadRequested = () => LoaderRun(ModLoader.LoaderFolderRunType.UpdateOnly);
+        res.onResultsUpdated = () => ModBase.RunInUi(() =>
+        {
+            if (Filter == FilterType.CanUpdate)
+                RefreshUI();
+            else
+                RefreshBars();
+        });
         var requireLoaders = new List<ModComp.CompLoaderType>();
         switch (currentCompType)
         {
             case ModComp.CompType.Mod:
             {
-                requireLoaders = ModLocalComp.GetCurrentVersionModLoader();
+                requireLoaders = ModLocalComp.GetVersionModLoader(PageInstanceLeft.McInstance);
                 break;
             }
             case ModComp.CompType.ResourcePack:
@@ -2527,7 +2538,7 @@ public partial class PageInstanceCompResource : IRefreshable
     {
         var selected = ModLocalComp.compResourceListLoader.output
             .Where(m => selectedMods.Contains(m.RawPath) && m.Comp is not null).Select(i => i.Comp).ToList();
-        ModComp.CompFavorites.ShowMenu(selected, (UIElement)sender);
+        CompPresentation.ShowFavoritesMenu(selected, (UIElement)sender);
     }
 
     // 分享

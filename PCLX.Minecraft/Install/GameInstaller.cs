@@ -17,7 +17,7 @@ using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
 using PCL;
 namespace PCLX.Minecraft.Install;
 
-public static class GameInstaller
+public static partial class GameInstaller
 {
     public static List<ModLoader.LoaderBase> McDownloadClientLoader(string id, string jsonUrl = null,
         string instanceName = null)

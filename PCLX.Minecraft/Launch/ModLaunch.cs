@@ -17,13 +17,17 @@ using PCLX.Minecraft.Profile;
 using PCLX.Minecraft.Profile.Authentication;
 using PCLX.Minecraft.Profile.Models;
 using System.Globalization;
+using PCLX.Core.Interaction;
 using PCLX.Core.Logging;
+using PCLX.Minecraft.Launch;
+using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
 
 namespace PCL;
 
 public static class ModLaunch
 {
     public const string mesaLoaderWindowsVersion = "26.0.4";
+    public static GameLaunchUiCallbacks UiCallbacks { get; set; } = new();
 
     #region 预检测
 
@@ -41,9 +45,9 @@ public static class ModLaunch
         if (ModBase.IsUtf8CodePage() && !States.Hint.NonAsciiGamePath &&
             !ModInstanceList.McMcInstanceSelected.PathInstance.IsASCII())
         {
-            var userChoice = ModMain.MyMsgBox(
+            var userChoice = MsgBoxWrapper.Show(
                 Lang.Text("Minecraft.Launch.Precheck.NonAsciiPath.Message", ModInstanceList.McMcInstanceSelected.Name),
-                Lang.Text("Minecraft.Launch.Precheck.NonAsciiPath.Title"), Lang.Text("Minecraft.Launch.Precheck.NonAsciiPath.Continue"), Lang.Text("Minecraft.Launch.Precheck.NonAsciiPath.Back"), Lang.Text("Common.Hint.DoNotShowAgain"));
+                Lang.Text("Minecraft.Launch.Precheck.NonAsciiPath.Title"), MsgBoxTheme.Info, true, Lang.Text("Minecraft.Launch.Precheck.NonAsciiPath.Continue"), Lang.Text("Minecraft.Launch.Precheck.NonAsciiPath.Back"), Lang.Text("Common.Hint.DoNotShowAgain"));
             if (userChoice == 2) throw new Exception("$$");
             if (userChoice == 3) States.Hint.NonAsciiGamePath = true;
         }
@@ -56,7 +60,7 @@ public static class ModLaunch
             throw new Exception(Lang.Text("Minecraft.Launch.Precheck.InstanceError", ModInstanceList.McMcInstanceSelected.Desc));
         // 检查输入信息
         var checkResult = "";
-        ModBase.RunInUiWait(() => checkResult = ProfileUi.IsProfileValid());
+        checkResult = UiCallbacks.ValidateProfile?.Invoke() ?? "";
         var selectedProfile = ProfileService.Current;
         if (selectedProfile is null) // 没选档案
         {
@@ -119,13 +123,14 @@ public static class ModLaunch
                     case 1600:
                     case 1800:
                     case 2000:
-                        if (ModMain.MyMsgBox(
+                        if (MsgBoxWrapper.Show(
                                 Lang.Text("Minecraft.Launch.Donate.Message", States.System.LaunchCount),
                                 Lang.Text("Minecraft.Launch.Donate.Title", States.System.LaunchCount),
+                                MsgBoxTheme.Info, true,
                                 Lang.Text("Minecraft.Launch.Donate.Support"),
                                 Lang.Text("Minecraft.Launch.Donate.Decline")) == 1)
                         {
-                            ModBase.OpenWebsite("https://afdian.com/a/LTCat");
+                            (UiCallbacks.OpenWebsite ?? (_ => {}))("https://afdian.com/a/LTCat");
                         }
                         break;
                 }
@@ -142,27 +147,27 @@ public static class ModLaunch
         {
             if (Lang.IsFeaturesUnrestricted)
             {
-                if (ModMain.MyMsgBox(
+                if (MsgBoxWrapper.Show(
                         Lang.Text("Minecraft.Launch.PurchaseHint.Message"),
-                        Lang.Text("Minecraft.Launch.PurchaseHint.Title"), Lang.Text("Minecraft.Launch.PurchaseHint.Purchase"), Lang.Text("Minecraft.Launch.PurchaseHint.Later")) ==
+                        Lang.Text("Minecraft.Launch.PurchaseHint.Title"), MsgBoxTheme.Info, true, Lang.Text("Minecraft.Launch.PurchaseHint.Purchase"), Lang.Text("Minecraft.Launch.PurchaseHint.Later")) ==
                     1)
-                    ModBase.OpenWebsite(
+                    (UiCallbacks.OpenWebsite ?? (_ => {}))(
                         "https://www.xbox.com/zh-cn/games/store/minecraft-java-bedrock-edition-for-pc/9nxp44l49shj");
             }
             else
             {                
-                switch (ModMain.MyMsgBox(Lang.Text("Minecraft.Launch.AccountVerification.Message"), 
-                            Lang.Text("Minecraft.Launch.AccountVerification.Title"), 
-                            Lang.Text("Minecraft.Launch.AccountVerification.Purchase"), 
-                            Lang.Text("Minecraft.Launch.AccountVerification.Demo"), 
-                            Lang.Text("Minecraft.Launch.AccountVerification.Back"),
-                            button1Action: () =>
-                                ModBase.OpenWebsite(
-                                    "https://www.xbox.com/zh-cn/games/store/minecraft-java-bedrock-edition-for-pc/9nxp44l49shj")))
+                switch (MsgBoxWrapper.ShowWithCustomButtons(Lang.Text("Minecraft.Launch.AccountVerification.Message"),
+                            Lang.Text("Minecraft.Launch.AccountVerification.Title"),
+                            MsgBoxTheme.Info, true,
+                            new MsgBoxButtonInfo(Lang.Text("Minecraft.Launch.AccountVerification.Purchase"), 1, () =>
+                                (UiCallbacks.OpenWebsite ?? (_ => {}))(
+                                    "https://www.xbox.com/zh-cn/games/store/minecraft-java-bedrock-edition-for-pc/9nxp44l49shj")),
+                            new MsgBoxButtonInfo(Lang.Text("Minecraft.Launch.AccountVerification.Demo"), 2),
+                            new MsgBoxButtonInfo(Lang.Text("Minecraft.Launch.AccountVerification.Back"), 3)))
                 {
                     case 2:
                     {
-                        HintService.Hint(Lang.Text("Minecraft.Launch.DemoMode"), HintType.Error);
+                        HintWrapper.Show(Lang.Text("Minecraft.Launch.DemoMode"), HintTheme.Error);
                         currentLaunchOptions.ExtraArgs.Add("--demo");
                         break;
                     }
@@ -231,11 +236,11 @@ public static class ModLaunch
         isLaunching = true;
         currentLaunchOptions = options ?? new McLaunchOptions();
         // 预检查
-        if (!ModBase.RunInUi())
+        if (UiCallbacks.IsOnUiThread is not null && !UiCallbacks.IsOnUiThread())
             throw new Exception("McLaunchStart 必须在 UI 线程调用！");
         if (mcLaunchLoader.State == PCLX.Core.Utils.LoadState.Loading)
         {
-            HintService.Hint(Lang.Text("Minecraft.Launch.Error.AlreadyLaunching"), HintType.Error);
+            HintWrapper.Show(Lang.Text("Minecraft.Launch.Error.AlreadyLaunching"), HintTheme.Error);
             isLaunching = false;
             return false;
         }
@@ -249,7 +254,7 @@ public static class ModLaunch
             currentLaunchOptions.instance.Load();
             if (currentLaunchOptions.instance.state == McInstanceState.Error)
             {
-                HintService.Hint(Lang.Text("Minecraft.Launch.Error.CannotLaunch", currentLaunchOptions.instance.Desc), HintType.Error);
+                HintWrapper.Show(Lang.Text("Minecraft.Launch.Error.CannotLaunch", currentLaunchOptions.instance.Desc), HintTheme.Error);
                 isLaunching = false;
                 return false;
             }
@@ -257,14 +262,9 @@ public static class ModLaunch
             // 切换实例
             ModInstanceList.McMcInstanceSelected = currentLaunchOptions.instance;
             States.Game.SelectedInstance = ModInstanceList.McMcInstanceSelected.Name;
-            ModMain.frmLaunchLeft.RefreshButtonsUI();
-            ModMain.frmLaunchLeft.RefreshPage(false);
         }
 
-        ModMain.frmMain.AprilGiveup();
-        // 禁止进入实例选择页面（否则就可以在启动中切换 McInstanceCurrent 了）
-        ModMain.frmMain.pageStack =
-            ModMain.frmMain.pageStack.Where(p => p.page != FormMain.PageType.InstanceSelect).ToList();
+        UiCallbacks.OnLaunchPrepared?.Invoke();
         // 实际启动加载器
         mcLaunchLoader.Start(options, true);
         return true;
@@ -276,8 +276,7 @@ public static class ModLaunch
     public static void McLaunchLog(string text)
     {
         text = McLogFilter.FilterUserName(McLogFilter.FilterAccessToken(text, '*'), '*');
-        ModBase.RunInUi(() =>
-            ModMain.frmLaunchRight.LabLog.Text += "\r\n" + "[" + TimeUtils.GetTimeNow() + "] " + text);
+        UiCallbacks.OnLaunchLogAppended?.Invoke(text);
         ModBase.Log("[Launch] " + text);
     }
 
@@ -298,13 +297,13 @@ public static class ModLaunch
             case PCLX.Core.Utils.LoadState.Waiting:
             case PCLX.Core.Utils.LoadState.Aborted:
             {
-                ModMain.frmLaunchLeft.PageChangeToLogin();
+                UiCallbacks.OnLaunchStateFinished?.Invoke();
                 break;
             }
             case PCLX.Core.Utils.LoadState.Loading:
             {
                 // 在预检测结束后再触发动画
-                ModMain.frmLaunchRight.LabLog.Text = "";
+                UiCallbacks.OnLaunchLogCleared?.Invoke();
                 break;
             }
         }
@@ -319,7 +318,7 @@ public static class ModLaunch
     private static void McLaunchStart(ModLoader.LoaderTask<McLaunchOptions, object> loader)
     {
         // 开始动画
-        ModBase.RunInUiWait(ModMain.frmLaunchLeft.PageChangeToLaunching);
+        UiCallbacks.OnLaunchEnterLaunchingView?.Invoke();
         // 预检测（预检测的错误将直接抛出）
         try
         {
@@ -329,7 +328,7 @@ public static class ModLaunch
         catch (Exception ex)
         {
             if (!ex.Message.StartsWithF("$$"))
-                HintService.Hint(Lang.Text("Minecraft.Launch.Precheck.Failed.WithDetail", ex.Message), HintType.Error);
+                HintWrapper.Show(Lang.Text("Minecraft.Launch.Precheck.Failed.WithDetail", ex.Message), HintTheme.Error);
             throw;
         }
 
@@ -367,25 +366,25 @@ public static class ModLaunch
             ModLoader.LoaderTaskbarAdd(launchLoader);
             while (launchLoader.State == PCLX.Core.Utils.LoadState.Loading)
             {
-                ModMain.frmLaunchLeft.Dispatcher.Invoke(ModMain.frmLaunchLeft.LaunchingRefresh);
+                UiCallbacks.OnLaunchingRefresh?.Invoke();
                 Thread.Sleep(100);
             }
 
-            ModMain.frmLaunchLeft.Dispatcher.Invoke(ModMain.frmLaunchLeft.LaunchingRefresh);
+            UiCallbacks.OnLaunchingRefresh?.Invoke();
             // 成功与失败处理
             switch (launchLoader.State)
             {
                 case PCLX.Core.Utils.LoadState.Finished:
                 {
-                    HintService.Hint(Lang.Text("Minecraft.Launch.Success", ModInstanceList.McMcInstanceSelected.Name), HintType.Success);
+                    HintWrapper.Show(Lang.Text("Minecraft.Launch.Success", ModInstanceList.McMcInstanceSelected.Name), HintTheme.Success);
                     break;
                 }
                 case PCLX.Core.Utils.LoadState.Aborted:
                 {
                     if (abortHint is null)
-                        HintService.Hint(currentLaunchOptions?.SaveBatch is null ? Lang.Text("Minecraft.Launch.Cancelled") : Lang.Text("Minecraft.Launch.ExportScript.Cancelled"));
+                        HintWrapper.Show(currentLaunchOptions?.SaveBatch is null ? Lang.Text("Minecraft.Launch.Cancelled") : Lang.Text("Minecraft.Launch.ExportScript.Cancelled"));
                     else
-                        HintService.Hint(abortHint, HintType.Success);
+                        HintWrapper.Show(abortHint, HintTheme.Success);
 
                     break;
                 }
@@ -412,7 +411,7 @@ public static class ModLaunch
                     // 若有以 $ 开头的错误信息，则以此为准显示提示
                     // 若错误信息为 $$，则不提示
                     if (currentEx.Message != "$$")
-                        ModMain.MyMsgBox(
+                        MsgBoxWrapper.Show(
                             Lang.Text("Minecraft.Launch.Error.SpecialMessage.WithDetail",
                                 currentEx.Message.TrimStart('$')),
                             currentLaunchOptions?.SaveBatch is null
@@ -604,7 +603,7 @@ public static class ModLaunch
         McLoginData loginData = null;
         try
         {
-            loginData = ProfileUi.GetLoginData();
+            loginData = UiCallbacks.GetLoginData?.Invoke();
         }
         catch (Exception ex)
         {
@@ -622,7 +621,7 @@ public static class ModLaunch
     {
         ModBase.Log("[Profile] 开始加载选定档案");
         // 校验登录信息
-        var checkResult = ProfileUi.IsProfileValid();
+        var checkResult = UiCallbacks.ValidateProfile?.Invoke() ?? "";
         if (!string.IsNullOrEmpty(checkResult))
             throw new ArgumentException(checkResult);
         // 获取对应加载器
@@ -649,7 +648,7 @@ public static class ModLaunch
         // 尝试加载
         loader.WaitForExit(data.input, mcLoginLoader, data.isForceRestarting);
         data.output = (McLoginResult)((dynamic)loader).output;
-        ModBase.RunInUi(() => ModMain.frmLaunchLeft.RefreshPage(false)); // 刷新自动填充列表
+        UiCallbacks.OnLoginRefreshed?.Invoke(); // 刷新自动填充列表
         ModBase.Log("[Profile] 选定档案加载完成");
     }
 
@@ -678,14 +677,12 @@ public static class ModLaunch
             stored = ProfileService.AuthenticateAsync(ProfileType.Microsoft, new AuthenticationRequest
             {
                 ForceRefresh = data.isForceRestarting,
-                DeviceCodeHandler = ProfileUi.ShowDeviceCodeLoginAsync,
+                DeviceCodeHandler = UiCallbacks.ShowDeviceCodeLoginAsync,
                 RefreshFailureHandler = _ConfirmMicrosoftRefreshFailureAsync
             }, existing, select: true, data.AbortedToken).GetAwaiter().GetResult();
         }
         catch (IdentityModelAuthenticationException ex) when (
-            ProfileUi.HandleMicrosoftXstsError(ex) ||
-            ProfileUi.HandleMicrosoftNotOwnedError(ex) ||
-            ProfileUi.HandleMicrosoftCreateProfileError(ex))
+            UiCallbacks.HandleMicrosoftAuthError?.Invoke(ex) == true)
         {
             throw new IdentityModelException("$$", ex);
         }
@@ -720,14 +717,13 @@ public static class ModLaunch
         token.ThrowIfCancellationRequested();
         LogWrapper.Info("Profile","获取正版 OAuth Token 失败：" + exception);
         var reuseCachedProfile = false;
-        ModBase.RunInUiWait(() =>
+        if (isLaunching)
         {
-            if (!isLaunching) return;
-            reuseCachedProfile = ModMain.MyMsgBox(
+            reuseCachedProfile = MsgBoxWrapper.Show(
                 Lang.Text("Minecraft.Launch.Login.RefreshAccountFailed.Message"),
-                Lang.Text("Minecraft.Launch.Login.RefreshAccountFailed.Title"), Lang.Text("Minecraft.Launch.Login.Continue"),
+                Lang.Text("Minecraft.Launch.Login.RefreshAccountFailed.Title"), MsgBoxTheme.Info, true, Lang.Text("Minecraft.Launch.Login.Continue"),
                 Lang.Text("Common.Action.Cancel")) == 1;
-        });
+        }
         return Task.FromResult(reuseCachedProfile);
     }
 
@@ -751,7 +747,7 @@ public static class ModLaunch
             ForceRefresh = data.isForceRestarting,
             ForceReselectProfile = input.ForceReselectProfile,
             DeviceCodeHandler = input.ProviderType == ProfileType.YggdrasilConnect
-                ? ProfileUi.ShowDeviceCodeLoginAsync
+                ? UiCallbacks.ShowDeviceCodeLoginAsync
                 : null,
             ProfileSelector = (candidates, _) => Task.FromResult(_SelectAuthProfile(candidates))
         }, existing, select: true, data.AbortedToken).GetAwaiter().GetResult();
@@ -772,16 +768,7 @@ public static class ModLaunch
 
     private static AuthenticationCandidate? _SelectAuthProfile(IReadOnlyList<AuthenticationCandidate> candidates)
     {
-        if (candidates.Count == 0) return null;
-        if (candidates.Count == 1) return candidates[0];
-        AuthenticationCandidate? selected = null;
-        ModBase.RunInUiWait(() =>
-        {
-            var controls = candidates.Select(item => (IMyRadio)new MyRadioBox { Text = item.Name }).ToList();
-            var index = ModMain.MyMsgBoxSelect(controls, Lang.Text("Minecraft.Launch.Login.Auth.SelectProfile"));
-            if (index is >= 0 and < 100000) selected = candidates[index.Value];
-        });
-        return selected;
+        return UiCallbacks.SelectAuthProfile?.Invoke(candidates) ?? (candidates.Count > 0 ? candidates[0] : null);
     }
 
     #endregion
@@ -1098,25 +1085,25 @@ public static class ModLaunch
             else if (maxVer < new Version(1, 8))
             {
                 if (ModInstanceList.McMcInstanceSelected.Info.HasForge)
-                    ModMain.MyMsgBox(
+                    MsgBoxWrapper.Show(
                         Lang.Text("Minecraft.Launch.Java.NeedLegacyJavaFixerOrJava7"),
                         Lang.Text("Minecraft.Launch.Java.NotFound.Title"));
                 else
-                    ModMain.MyMsgBox(
+                    MsgBoxWrapper.Show(
                         Lang.Text("Minecraft.Launch.Java.NeedJava7"),
                         Lang.Text("Minecraft.Launch.Java.NotFound.Title"));
                 throw new Exception("$$");
             }
             else if (minVer > new Version(1, 8, 0, 140) && maxVer < new Version(1, 8, 0, 321))
             {
-                ModMain.MyMsgBox(
+                MsgBoxWrapper.Show(
                     Lang.Text("Minecraft.Launch.Java.NeedJava8U141ToU320"),
                     Lang.Text("Minecraft.Launch.Java.NotFound.Title"));
                 throw new Exception("$$");
             }
             else if (minVer > new Version(1, 8, 0, 140))
             {
-                ModMain.MyMsgBox(
+                MsgBoxWrapper.Show(
                     Lang.Text("Minecraft.Launch.Java.NeedJava8U141OrLater"),
                     Lang.Text("Minecraft.Launch.Java.NotFound.Title"));
                 throw new Exception("$$");
@@ -1155,7 +1142,7 @@ public static class ModLaunch
             }
             else
             {
-                HintService.Hint(Lang.Text("Minecraft.Launch.Error.NoJava"), HintType.Error);
+                HintWrapper.Show(Lang.Text("Minecraft.Launch.Error.NoJava"), HintTheme.Error);
                 throw new Exception("$$");
             }
         }
@@ -1269,7 +1256,7 @@ public static class ModLaunch
                           mcLaunchJavaSelected.Installation.JavaExePath;
         try
         {
-            ModMain.SetGPUPreference(javaExePath, Config.Launch.SetGpuPreference);
+            UiCallbacks.SetGpuPreference?.Invoke(javaExePath, Config.Launch.SetGpuPreference);
         }
         catch (Exception ex)
         {
@@ -1633,14 +1620,14 @@ public static class ModLaunch
         // 输出信息
         McLaunchLog("");
         McLaunchLog("~ 基础参数 ~");
-        McLaunchLog("PCL 版本：" + ModBase.versionBaseName + " (" + ModBase.versionCode + ")");
+        McLaunchLog("PCL 版本：" + Basics.VersionName + " (" + Basics.VersionCode + ")");
         McLaunchLog(
             $"游戏版本：{ModInstanceList.McMcInstanceSelected.Info.VanillaName}（{ModInstanceList.McMcInstanceSelected.Info.vanilla}，Drop {ModInstanceList.McMcInstanceSelected.Info.Drop}{(ModInstanceList.McMcInstanceSelected.Info.Reliable ? "" : "，无法完全确定")}）");
         McLaunchLog("资源版本：" + ModAssets.McAssetsGetIndexName(ModInstanceList.McMcInstanceSelected));
         McLaunchLog("实例继承：" + (string.IsNullOrEmpty(ModInstanceList.McMcInstanceSelected.InheritInstanceName)
             ? "无"
             : ModInstanceList.McMcInstanceSelected.InheritInstanceName));
-        var launchRamGb = PageInstanceSetup.GetRam(ModInstanceList.McMcInstanceSelected,
+        var launchRamGb = (UiCallbacks.GetRamGb ?? ((_, _) => 2.0))(ModInstanceList.McMcInstanceSelected,
             !mcLaunchJavaSelected.Installation.Is64Bit);
         McLaunchLog("分配的内存：" +
                     launchRamGb.ToString("N1", CultureInfo.InvariantCulture) + " GiB（" +
@@ -1680,16 +1667,7 @@ public static class ModLaunch
         // 显示实时日志
         if (currentLaunchOptions.IsTest)
         {
-            if (ModMain.frmLogLeft is null)
-                ModBase.RunInUiWait(() => ModMain.frmLogLeft = new PageLogLeft());
-            if (ModMain.frmLogRight is null)
-                ModBase.RunInUiWait(() =>
-                {
-                    ModAnimation.AniControlEnabled += 1;
-                    ModMain.frmLogRight = new PageLogRight();
-                    ModAnimation.AniControlEnabled -= 1;
-                });
-            ModMain.frmLogLeft.Add(watcher);
+            UiCallbacks.ShowRealTimeLog?.Invoke(watcher);
             McLaunchLog("已显示游戏实时日志");
         }
 
@@ -1703,53 +1681,8 @@ public static class ModLaunch
     {
         McLaunchLog("开始启动结束处理");
 
-        // 暂停或开始音乐播放
-        if (Config.Preference.Music.StopInGame)
-            ModBase.RunInUi(() =>
-            {
-                if (ModMusic.MusicPause()) ModBase.Log("[Music] 已根据设置，在启动后暂停音乐播放");
-            });
-        else if (Config.Preference.Music.StartInGame)
-            ModBase.RunInUi(() =>
-            {
-                if (ModMusic.MusicResume()) ModBase.Log("[Music] 已根据设置，在启动后开始音乐播放");
-            });
-        // 暂停视频背景播放
-        ModVideoBack.IsGaming = true;
-        ModVideoBack.VideoPause();
-        // 启动器可见性
-        McLaunchLog(
-            "启动器可见性：" + Config.Launch.LauncherVisibility);
-        switch (Config.Launch.LauncherVisibility)
-        {
-            case LauncherVisibility.ExitImmediately:
-            {
-                // 直接关闭
-                McLaunchLog("已根据设置，在启动后关闭启动器");
-                ModBase.RunInUi(() => ModMain.frmMain.EndProgram(false));
-                break;
-            }
-            case LauncherVisibility.HideAndExit:
-            case LauncherVisibility.HideAndReopen:
-            {
-                // 隐藏
-                McLaunchLog("已根据设置，在启动后隐藏启动器");
-                ModBase.RunInUi(() => ModMain.frmMain.Hidden = true);
-                break;
-            }
-            case LauncherVisibility.MinimizeAndReopen:
-            {
-                // 最小化
-                McLaunchLog("已根据设置，在启动后最小化启动器");
-                ModBase.RunInUi(() => ModMain.frmMain.WindowState = WindowState.Minimized);
-                break;
-            }
-            case LauncherVisibility.DoNothing:
-            {
-                break;
-            }
-            // 啥都不干
-        }
+        McLaunchLog("启动器可见性：" + Config.Launch.LauncherVisibility);
+        UiCallbacks.OnLaunchEndedUi?.Invoke(Config.Launch.LauncherVisibility);
 
         // 启动计数
         States.System.LaunchCount += 1;
@@ -1780,8 +1713,8 @@ public static class ModLaunch
 
         ;
         // 基础
-        text = text.Replace("{pcl_version}", replacer(ModBase.versionBaseName));
-        text = text.Replace("{pcl_version_code}", replacer(ModBase.versionCode.ToString()));
+        text = text.Replace("{pcl_version}", replacer(Basics.VersionName));
+        text = text.Replace("{pcl_version_code}", replacer(Basics.VersionCode.ToString()));
         text = text.Replace("{pcl_version_branch}", replacer(ModBase.versionBranchName));
         text = text.Replace("{identify}", replacer(Identify.LauncherId));
         text = text.Replace("{path}", replacer(Basics.CurrentDirectory));
@@ -1861,8 +1794,7 @@ public static class ModLaunch
     private static void McLaunchArgumentMain(ModLoader.LoaderTask<string, List<ModLibrary.McLibToken>> loader)
     {
         var identity = mcLoginLoader.output;
-        var size = ModBase.RunInUiWait(() => new Size(ModBase.GetPixelSize(ModMain.frmMain.PanForm.ActualWidth),
-            ModBase.GetPixelSize(ModMain.frmMain.PanForm.ActualHeight)));
+        var size = UiCallbacks.GetLauncherPixelSize?.Invoke() ?? new Size(854, 480);
         _launchSession = new PCLX.Minecraft.Launch.GameLaunchSession
         {
             Java = mcLaunchJavaSelected,
@@ -1871,12 +1803,12 @@ public static class ModLaunch
             ExtraArgs = currentLaunchOptions.ExtraArgs,
             WorldName = currentLaunchOptions.WorldName,
             ServerIp = currentLaunchOptions.ServerIp,
-            Dpi = ModBase.dpi,
+            Dpi = UiCallbacks.GetDpi?.Invoke() ?? 96,
             LauncherSize = size,
-            MaxRamGb = PageInstanceSetup.GetRam(ModInstanceList.McMcInstanceSelected),
-            LegacyMaxRamGb = PageInstanceSetup.GetRam(ModInstanceList.McMcInstanceSelected, !mcLaunchJavaSelected.Installation.Is64Bit),
-            InitialRamGb = PageInstanceSetup.GetInitialRam(ModInstanceList.McMcInstanceSelected),
-            LegacyInitialRamGb = PageInstanceSetup.GetInitialRam(ModInstanceList.McMcInstanceSelected, !mcLaunchJavaSelected.Installation.Is64Bit)
+            MaxRamGb = UiCallbacks.GetRamGb?.Invoke(ModInstanceList.McMcInstanceSelected, false) ?? 2.0,
+            LegacyMaxRamGb = UiCallbacks.GetRamGb?.Invoke(ModInstanceList.McMcInstanceSelected, !mcLaunchJavaSelected.Installation.Is64Bit) ?? 2.0,
+            InitialRamGb = UiCallbacks.GetInitialRamGb?.Invoke(ModInstanceList.McMcInstanceSelected, false),
+            LegacyInitialRamGb = UiCallbacks.GetInitialRamGb?.Invoke(ModInstanceList.McMcInstanceSelected, !mcLaunchJavaSelected.Installation.Is64Bit)
         };
         _launchSession.McLaunchArgumentMain(loader);
         mcLaunchArgument = _launchSession.Arguments;

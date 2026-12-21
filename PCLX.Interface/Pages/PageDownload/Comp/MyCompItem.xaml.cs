@@ -273,14 +273,14 @@ public partial class MyCompItem
         if (PanButtons.Opacity > 0d && Tag is ModComp.CompProject)
         {
             var project = (ModComp.CompProject)Tag;
-            ModComp.CompFavorites.ShowMenu(project, (UIElement)sender, () => RefreshFavoriteStatus());
+            CompPresentation.ShowFavoritesMenu(project, (UIElement)sender, () => RefreshFavoriteStatus());
         }
     }
 
     private void _BtnDownload_Click(object sender, EventArgs e)
     {
         if (PanButtons.Opacity > 0d && Tag is ModComp.CompProject project)
-            ModComp.QuickDownload(project);
+            CompPresentation.QuickDownload(project);
     }
 
     private void MyCompItem_Click(MyCompItem sender, EventArgs e)

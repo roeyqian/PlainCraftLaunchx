@@ -20,6 +20,9 @@
         <RootNamespace>PCLX.Minecraft</RootNamespace>
     </PropertyGroup>
     <ItemGroup>
+        <PackageReference Include="Dapper" Version="2.1.79" />
+        <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.9" />
+        <PackageReference Include="protobuf-net" Version="3.2.56" />
         <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
         <PackageReference Include="fNbt" Version="1.0.0" />
     </ItemGroup>

@@ -781,7 +781,7 @@ public partial class FormMain
         try
         {
             if (Config.Download.Comp.ReadClipboard)
-                ModComp.CompClipboard.GetClipboardResource();
+                CompPresentation.GetClipboardResource();
             if (pageCurrent == PageType.InstanceSetup && PageCurrentSub == PageSubType.VersionMod)
             {
                 // Mod 管理自动刷新

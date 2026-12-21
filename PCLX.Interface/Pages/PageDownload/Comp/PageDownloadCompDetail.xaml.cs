@@ -593,12 +593,12 @@ public partial class PageDownloadCompDetail
 
     private void BtnFavorites_Click(object sender, EventArgs e)
     {
-        ModComp.CompFavorites.ShowMenu(_project, (UIElement)sender, RefreshFavoriteButton);
+        CompPresentation.ShowFavoritesMenu(_project, (UIElement)sender, RefreshFavoriteButton);
     }
 
     private void BtnIntroLinkCopy_Click(object sender, EventArgs e)
     {
-        ModComp.CompClipboard.currentText = _project.Website;
+        CompPresentation.CurrentClipboardText = _project.Website;
         ModBase.ClipboardSet(_project.Website);
     }
 
@@ -1103,7 +1103,7 @@ public partial class PageDownloadCompDetail
 
                         default:
                         {
-                            ModComp.CompFilesCardPreload(stack, list);
+                            CompPresentation.CompFilesCardPreload(stack, list);
                             foreach (var item in list)
                                 stack.Children.Add(item.ToListItem(ModMain.frmDownloadCompDetail.Save_Click,
                                     badDisplayName: badDisplayName));

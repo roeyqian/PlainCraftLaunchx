@@ -6,6 +6,8 @@ using System.Windows.Media;
 using PCLX.Core.App;
 using PCLX.Core.Logging;
 using PCLX.Core.App.Localization;
+using PCLX.Core.Interaction;
+using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
 
 namespace PCL;
 
@@ -15,6 +17,10 @@ public static class ModWatcher
     public static List<Watcher> mcWatcherList = new();
     private static bool isWatcherRunning;
     public static bool hasRunningMinecraft;
+    public static event Action? GameRunningStarted;
+    public static event Action<bool>? GameRunningStopped;
+    public static Action<int, McInstance, List<string>, Action<string>>? CrashAnalysisHandler { get; set; }
+    public static Func<GameLogLevel, SolidColorBrush>? LogBrushResolver { get; set; }
 
     private static void WatcherStateChanged()
     {
@@ -45,49 +51,18 @@ public static class ModWatcher
     {
         ModLaunch.McLaunchLog("[全局] 出现运行中的 Minecraft");
         hasRunningMinecraft = true;
-        ModMain.frmMain.BtnExtraShutdown.ShowRefresh();
+        GameRunningStarted?.Invoke();
     }
 
     private static void MinecraftStop(bool triggerLauncherShutdown)
     {
         ModLaunch.McLaunchLog("[全局] 已无运行中的 Minecraft");
         hasRunningMinecraft = false;
-        ModMain.frmMain.BtnExtraShutdown.ShowRefresh();
-        // 音乐播放
-        if (Config.Preference.Music.StopInGame)
-            ModBase.RunInUi(() =>
-            {
-                if (ModMusic.MusicResume()) ModBase.Log("[Music] 已根据设置，在结束后开始音乐播放");
-            });
-        else if (Config.Preference.Music.StartInGame)
-            ModBase.RunInUi(() =>
-            {
-                if (ModMusic.MusicPause()) ModBase.Log("[Music] 已根据设置，在结束后暂停音乐播放");
-            });
-        // 开始视频背景播放
-        ModVideoBack.IsGaming = false;
-        ModVideoBack.VideoPlay();
-        // 启动器可见性
-        switch (Config.Launch.LauncherVisibility)
-        {
-            case LauncherVisibility.HideAndExit:
-                // 直接关闭
-                if (triggerLauncherShutdown)
-                    ModBase.RunInUi(() => ModMain.frmMain.EndProgram(false));
-                else
-                    ModBase.RunInUi(() => ModMain.frmMain.Hidden = false);
-                break;
-            case LauncherVisibility.HideAndReopen:
-                // 恢复
-                ModBase.RunInUi(() => ModMain.frmMain.Hidden = false);
-                break;
-        }
+        GameRunningStopped?.Invoke(triggerLauncherShutdown);
     }
 
     private static GameLogLevel GetLevel(string line, GameLogLevel lastLevel)
     {
-        Func<string, SolidColorBrush> getColorBrush =
-            name => (SolidColorBrush)System.Windows.Application.Current.Resources[name];
         var starting = line.Split(": ")[0];
         if (starting.ContainsF("FATAL"))
             return GameLogLevel.Fatal;
@@ -111,34 +86,7 @@ public static class ModWatcher
 
     private static SolidColorBrush GetColor(GameLogLevel level)
     {
-        Func<string, SolidColorBrush> getColorBrush =
-            name => (SolidColorBrush)System.Windows.Application.Current.Resources[name];
-        switch (level)
-        {
-            case GameLogLevel.Debug:
-            {
-                return getColorBrush("ColorBrushDebug");
-            }
-            case GameLogLevel.Info:
-            {
-                getColorBrush(ThemeManager.IsDarkMode ? "ColorBrushInfoDark" : "ColorBrushInfo");
-                break;
-            }
-            case GameLogLevel.Warn:
-            {
-                return getColorBrush("ColorBrushWarn");
-            }
-            case GameLogLevel.Error:
-            {
-                return getColorBrush("ColorBrushError");
-            }
-            case GameLogLevel.Fatal:
-            {
-                return getColorBrush("ColorBrushFatal");
-            }
-        }
-
-        return getColorBrush(ThemeManager.IsDarkMode ? "ColorBrushInfoDark" : "ColorBrushInfo");
+        return LogBrushResolver?.Invoke(level) ?? Brushes.Gray;
     }
 
     // 实时日志处理
@@ -154,7 +102,7 @@ public static class ModWatcher
         }
     }
 
-    private enum GameLogLevel
+    public enum GameLogLevel
     {
         Debug = 0,
         Info = 1,
@@ -706,36 +654,8 @@ public static class ModWatcher
             if (!Config.Launch.DisableCrashAnalysis)
             {
                 WatcherLog(Lang.Text("Watcher.Crash.Detected"));
-                HintService.Hint(Lang.Text("Watcher.Crash.Hint"));
-
-                ModBase.FeedbackInfo();
-                ModBase.RunInNewThread(() =>
-                {
-                    try
-                    {
-                        Thread.Sleep(2000);
-                        WatcherLog(Lang.Text("Watcher.Crash.AnalysisStart"));
-                        var analyzer = new CrashAnalyzer(pid);
-                        analyzer.Collect(version.PathIndie, latestLog.ToList());
-                        analyzer.Prepare();
-                        analyzer.Analyze(version);
-                        analyzer.Output(
-                            false,
-                            [
-                                version.PathInstance + version.Name + ".json",
-                                LogWrapper.CurrentLogger.CurrentLogFiles.Last(),
-                                ModBase.exePath + @"PCL\LatestLaunch.bat"
-                            ]);
-                    }
-                    catch (Exception ex)
-                    {
-                        ModBase.Log(
-                            ex,
-                            "崩溃分析失败",
-                            ModBase.LogLevel.Feedback,
-                            userSummary: Lang.Text("Crash.Analysis.Error.Failed"));
-                    }
-                }, "Crash Analyzer");
+                HintWrapper.Show(Lang.Text("Watcher.Crash.Hint"));
+                CrashAnalysisHandler?.Invoke(pid, version, latestLog.ToList(), WatcherLog);
             }
             else
             {

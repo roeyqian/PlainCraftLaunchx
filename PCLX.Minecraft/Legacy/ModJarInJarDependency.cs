@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using CompFile = PCL.ModLocalComp.LocalCompFile;
 
+using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
+
 namespace PCL;
 
 /// <summary>内嵌模组（Jar-in-Jar）依赖状态。</summary>

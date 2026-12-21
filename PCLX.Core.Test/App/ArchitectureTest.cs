@@ -35,8 +35,22 @@ public sealed class ArchitectureTest
         Assert.AreEqual(core, typeof(PCL.Network.Requester).Assembly);
         Assert.AreEqual(game, typeof(PCL.ModDownload).Assembly);
         Assert.AreEqual(game, typeof(PCL.ModJava).Assembly);
+        Assert.AreEqual(game, typeof(PCL.ModComp).Assembly);
+        Assert.AreEqual(game, typeof(PCL.ModCompDependency).Assembly);
+        Assert.AreEqual(game, typeof(PCL.ModLocalComp).Assembly);
+        Assert.AreEqual(game, typeof(PCL.ModJarInJar).Assembly);
+        Assert.AreEqual(game, typeof(PCL.ComponentCatalog).Assembly);
+        Assert.AreEqual(game, typeof(PCL.ModLaunch).Assembly);
+        Assert.AreEqual(game, typeof(PCL.ModWatcher).Assembly);
+        Assert.AreEqual(game, typeof(PCL.McLogFilter).Assembly);
         Assert.AreEqual(game, typeof(PCLX.Minecraft.Launch.GameLaunchSession).Assembly);
+        Assert.AreEqual(game, typeof(PCLX.Minecraft.Launch.GameLaunchUiCallbacks).Assembly);
         Assert.AreEqual(game, typeof(PCLX.Minecraft.Install.GameInstaller).Assembly);
+        Assert.AreEqual(game, typeof(PCLX.Minecraft.Install.ModpackInstaller).Assembly);
+        Assert.AreEqual(game, typeof(PCLX.Minecraft.Install.McInstallRequest).Assembly);
+        Assert.AreEqual(view, typeof(PCL.CompPresentation).Assembly);
+        Assert.AreEqual(view, typeof(PCL.LaunchPresentation).Assembly);
+        Assert.AreEqual(view, typeof(PCL.GameUpdatePresenter).Assembly);
     }
 
     [STATestMethod]

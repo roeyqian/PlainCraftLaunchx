@@ -28,6 +28,7 @@ public partial class PageInstanceCompJarInJar
             RefreshList();
         };
         Loaded += (_, _) => RefreshList();
+        ModLocalComp.JijResolved += () => ModBase.RunInUi(OnJijResolved);
     }
 
     private bool _Match(CompFile m)

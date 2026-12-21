@@ -8,6 +8,9 @@ using PCLX.Minecraft.ResourceProject;
 using PCLX.Core.App.Localization;
 using PCL.Network;
 
+using PCLX.Core.Interaction;
+using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
+
 namespace PCL;
 
 public static class ModCompDependency
@@ -233,13 +236,13 @@ public static class ModCompDependency
                     dep.ProjectId,
                     dep.Reason)));
             var message = Lang.Text("Download.Comp.Dependency.Unresolved.Message", dependencies);
-            var selectedButton = ModMain.MyMsgBox(
+            var selectedButton = MsgBoxWrapper.Show(
                 message,
                 Lang.Text("Download.Comp.Dependency.Unresolved.Title"),
+                MsgBoxTheme.Warning,
+                true,
                 Lang.Text("Download.Comp.Dependency.Unresolved.ContinueWithoutDependencies"),
-                Lang.Text("Common.Action.Cancel"),
-                isWarn: true,
-                forceWait: true);
+                Lang.Text("Common.Action.Cancel"));
 
             return selectedButton == 1
                 ? ModComp.CompDepsInstallTypes.Unresolved
@@ -257,13 +260,14 @@ public static class ModCompDependency
                     install.File.DisplayName,
                     install.File.Version)));
             var message = Lang.Text("Download.Comp.Dependency.Install.Message", dependencies);
-            var dialogResult = ModMain.MyMsgBox(
+            var dialogResult = MsgBoxWrapper.Show(
                 message,
                 Lang.Text("Download.Comp.Dependency.Install.Title"),
+                MsgBoxTheme.Info,
+                true,
                 Lang.Text("Download.Comp.Dependency.Install.WithDependencies"),
                 Lang.Text("Download.Comp.Dependency.Install.WithoutDependencies"),
-                Lang.Text("Download.Comp.Dependency.Install.Cancel"),
-                forceWait: true);
+                Lang.Text("Download.Comp.Dependency.Install.Cancel"));
 
             return dialogResult switch
             {
@@ -282,12 +286,12 @@ public static class ModCompDependency
     /// </summary>
     public static void ShowDependencyAbortMessage(string reason)
     {
-        ModMain.MyMsgBox(
+        MsgBoxWrapper.Show(
             Lang.Text("Download.Comp.Dependency.Abort.Message", reason),
             Lang.Text("Download.Comp.Dependency.Abort.Title"),
-            Lang.Text("Common.Action.Confirm"),
-            isWarn: false,
-            forceWait: true);
+            MsgBoxTheme.Info,
+            true,
+            Lang.Text("Common.Action.Confirm"));
     }
 
     private static string GetSource(bool fromCurseForge)

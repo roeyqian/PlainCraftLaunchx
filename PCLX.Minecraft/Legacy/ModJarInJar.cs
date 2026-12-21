@@ -5,6 +5,8 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text.Json.Nodes;
 
+using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
+
 namespace PCL;
 
 /// <summary>Jar-in-Jar（内嵌模组）解析。</summary>
@@ -16,7 +18,7 @@ public static class ModJarInJar
     private const long MaxTotalBytes = 512L * 1024 * 1024;
     private const long MaxScanBytes = 2L * 1024 * 1024 * 1024;
 
-    internal sealed class ScanContext
+    public sealed class ScanContext
     {
         private long _bytesRemaining = MaxScanBytes;
         private readonly Func<bool>? _isCancelled;
@@ -47,7 +49,7 @@ public static class ModJarInJar
     ///     带持久化缓存的解析：按文件指纹命中缓存则直接重建，否则解析并写入缓存（批量结束后需调用
     ///     <see cref="ModJarInJarCache.Flush" /> 落盘）。
     /// </summary>
-    internal static List<ModLocalComp.LocalCompFile> ResolveCached(string modFilePath, ZipArchive jar,
+    public static List<ModLocalComp.LocalCompFile> ResolveCached(string modFilePath, ZipArchive jar,
         out bool complete, bool deferOnMiss = false,
         long? expectedLastModified = null, long? expectedSize = null, ScanContext? scan = null,
         string? preferredLoader = null)

@@ -11,6 +11,8 @@ using PCLX.Core.Utils.Hash;
 using static PCL.ModComp;
 using static PCL.ModLoader;
 
+using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
+
 namespace PCL;
 
 public static class ModLocalComp
@@ -1406,7 +1408,7 @@ public static class ModLocalComp
         private volatile bool _jijPending;
 
         /// <summary>本项的内嵌（Jar-in-Jar）树是否仍待后台补解析（列表首屏为不解压而延后的冷缓存项）。</summary>
-        internal bool JijPending => _jijPending;
+        public bool JijPending => _jijPending;
 
         /// <summary>后台（Phase 2）补解析被延后的内嵌树：重开 jar 递归解析并写回缓存。仅对 <see cref="JijPending" /> 项有效。</summary>
         internal bool ResolveJijNow()
@@ -2319,7 +2321,12 @@ public static class ModLocalComp
 
         // 仅本轮扫描有效，避免手动关联污染哈希缓存，导致删除规则后仍关联旧项目。
         public Dictionary<string, string> projectUrls = new(StringComparer.Ordinal);
-        public PageInstanceCompResource frm;
+        public string? currentFolderPath;
+        public Func<string, bool>? isPathUpdating;
+        public Action<bool>? onProgressVisibilityChanged;
+        public Action<string>? onStatusTextChanged;
+        public Action? onReloadRequested;
+        public Action? onResultsUpdated;
         public McInstance gameVersion;
         public List<CompLoaderType> loaders;
     }
@@ -2330,15 +2337,16 @@ public static class ModLocalComp
 
     // 列表加载 Phase 1 期间置真：LoadCore 遇缓存未命中的内嵌解析直接延后（不解压内嵌 jar，不拖慢首屏）。
     // [ThreadStatic]：仅列表加载线程延后；UI 惰性 getter 在别的线程触发 Load 时仍即时解析该单项。
-    [ThreadStatic] internal static bool DeferJijOnMiss;
+    [ThreadStatic] public static bool DeferJijOnMiss;
 
     // 当前线程所属的一次实例扫描预算；后台解析、崩溃导出与同步补解析分别注册自己的上下文。
-    [ThreadStatic] internal static ModJarInJar.ScanContext JijScanContext;
+    [ThreadStatic] public static ModJarInJar.ScanContext? JijScanContext;
 
     // 后台内嵌解析（Phase 2）是否已全部完成；false 时级联反查可能遗漏内嵌依赖，禁用/删除前应提示。
-    internal static volatile bool CompJijResolved = true;
+    public static volatile bool CompJijResolved = true;
+    public static event Action? JijResolved;
 
-    internal static string? GetPreferredLoader(McInstance? instance)
+    public static string? GetPreferredLoader(McInstance? instance)
     {
         if (instance?.Info is null) return null;
         if (instance.Info.HasNeoForge) return "NeoForge";
@@ -2389,7 +2397,7 @@ public static class ModLocalComp
             {
                 CompJijResolved = allResolved;
                 // 内嵌解析状态变化后，若关系页正显示则刷新；失败时仍保留“未完成”保护。
-                ModBase.RunInUi(() => ModMain.frmInstanceModJarInJar?.OnJijResolved());
+                JijResolved?.Invoke();
             }
         }
     }
@@ -2398,23 +2406,16 @@ public static class ModLocalComp
     {
         try
         {
-            ModBase.RunInUiWait(() =>
-            {
-                if (loader.input.frm is not null) loader.input.frm.Load.ShowProgress = false;
-            });
+            loader.input.onProgressVisibilityChanged?.Invoke(false);
 
             // 等待 Mod 更新完成
-            if (PageInstanceCompResource.updatingVersions.Contains(loader.input.compPath))
+            if (loader.input.isPathUpdating?.Invoke(loader.input.compPath) == true)
             {
                 ModBase.Log("[Mod] 等待资源更新完成后才能继续加载资源列表：" + loader.input.compPath);
                 try
                 {
-                    ModBase.RunInUiWait(() =>
-                    {
-                        if (loader.input.frm is not null)
-                            loader.input.frm.Load.Text = Lang.Text("Instance.Resource.Update.WaitingForUpdate");
-                    });
-                    while (PageInstanceCompResource.updatingVersions.Contains(loader.input.compPath))
+                    loader.input.onStatusTextChanged?.Invoke(Lang.Text("Instance.Resource.Update.WaitingForUpdate"));
+                    while (loader.input.isPathUpdating?.Invoke(loader.input.compPath) == true)
                     {
                         if (loader.IsAborted)
                             return;
@@ -2423,14 +2424,10 @@ public static class ModLocalComp
                 }
                 finally
                 {
-                    ModBase.RunInUiWait(() =>
-                    {
-                        if (loader.input.frm is not null)
-                            loader.input.frm.Load.Text = Lang.Text("Instance.Resource.List.Loading");
-                    });
+                    loader.input.onStatusTextChanged?.Invoke(Lang.Text("Instance.Resource.List.Loading"));
                 }
 
-                loader.input.frm.LoaderRun(LoaderFolderRunType.UpdateOnly);
+                loader.input.onReloadRequested?.Invoke();
             }
 
             // 获取 Mod 文件夹下的可用文件列表
@@ -2441,8 +2438,7 @@ public static class ModLocalComp
 
                 if (loader.input.compType == CompType.Schematic)
                 {
-                    var currentFolderPath = "";
-                    if (loader.input.frm is not null) currentFolderPath = loader.input.frm.CurrentFolderPath;
+                    var currentFolderPath = loader.input.currentFolderPath ?? "";
 
                     var searchPath = string.IsNullOrEmpty(currentFolderPath)
                         ? loader.input.compPath
@@ -2477,10 +2473,10 @@ public static class ModLocalComp
                             try
                             {
                                 if ((File.DirectoryName.ToLower() ?? "") != (rawName.TrimEnd('\\') ?? ""))
-                                    if (!(PageInstanceLeft.McInstance is not null &&
-                                          PageInstanceLeft.McInstance.Info.HasForge &&
-                                          PageInstanceLeft.McInstance.Info.Drop < 130 && (File.Directory.Name ?? "") ==
-                                          (PageInstanceLeft.McInstance.Info.VanillaName ?? "")))
+                                    if (!(loader.input.gameVersion is not null &&
+                                          loader.input.gameVersion.Info.HasForge &&
+                                          loader.input.gameVersion.Info.Drop < 130 && (File.Directory.Name ?? "") ==
+                                          (loader.input.gameVersion.Info.VanillaName ?? "")))
                                         continue;
 
                                 if (LocalCompFile.IsCompFile(File.FullName, loader.input.compType))
@@ -2501,10 +2497,7 @@ public static class ModLocalComp
             // 确定是否显示进度
             loader.Progress = 0.05d;
             if (modList.Count > 50)
-                ModBase.RunInUi(() =>
-                {
-                    if (loader.input.frm is not null) loader.input.frm.Load.ShowProgress = true;
-                });
+                loader.input.onProgressVisibilityChanged?.Invoke(true);
 
             // 获取本地文件缓存
             var cachePath = ModBase.pathTemp + @"Cache\LocalComp.json";
@@ -3057,31 +3050,27 @@ public static class ModLocalComp
 
     private static void RefreshCompResourceUI(CompLocalLoaderData input)
     {
-        ModBase.RunInUi(() =>
-        {
-            // 共用加载器可能已切换资源类型、实例或重新扫描，不能发布旧一轮结果。
-            if (!ReferenceEquals(compResourceListLoader.input, input)) return;
-            var page = input.frm;
-            if (page?.Filter == PageInstanceCompResource.FilterType.CanUpdate)
-                page.RefreshUI();
-            else
-                page?.RefreshBars();
-        });
+        if (!ReferenceEquals(compResourceListLoader.input, input)) return;
+        input.onResultsUpdated?.Invoke();
     }
 
-    public static List<CompLoaderType> GetCurrentVersionModLoader()
+    public static List<CompLoaderType> GetVersionModLoader(McInstance? instance)
     {
         var modLoaders = new List<CompLoaderType>();
-        if (PageInstanceLeft.McInstance.Info.HasForge)
-            modLoaders.Add(CompLoaderType.Forge);
-        if (PageInstanceLeft.McInstance.Info.HasNeoForge)
-            modLoaders.Add(CompLoaderType.NeoForge);
-        if (PageInstanceLeft.McInstance.Info.HasFabric)
-            modLoaders.Add(CompLoaderType.Fabric);
-        if (PageInstanceLeft.McInstance.Info.HasQuilt)
-            modLoaders.AddRange(new[] { CompLoaderType.Fabric, CompLoaderType.Quilt });
-        if (PageInstanceLeft.McInstance.Info.HasLiteLoader)
-            modLoaders.Add(CompLoaderType.LiteLoader);
+        if (instance?.Info is not null)
+        {
+            if (instance.Info.HasForge)
+                modLoaders.Add(CompLoaderType.Forge);
+            if (instance.Info.HasNeoForge)
+                modLoaders.Add(CompLoaderType.NeoForge);
+            if (instance.Info.HasFabric)
+                modLoaders.Add(CompLoaderType.Fabric);
+            if (instance.Info.HasQuilt)
+                modLoaders.AddRange(new[] { CompLoaderType.Fabric, CompLoaderType.Quilt });
+            if (instance.Info.HasLiteLoader)
+                modLoaders.Add(CompLoaderType.LiteLoader);
+        }
+
         if (!modLoaders.Any())
             modLoaders.AddRange(new[]
             {

@@ -8,6 +8,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
+using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
+
 namespace PCL;
 
 /// <summary>每实例的 Jar-in-Jar 解析缓存，使用文件路径、修改时间和大小作为指纹。</summary>
