@@ -1,0 +1,28 @@
+name: "Inquiry"
+description: "Ask a general question about Plain Craft Launchx"
+title: "[Inquiry]: "
+labels:
+  - question
+body:
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: "Checklist"
+      description: "Please review and check the item below before submitting."
+      options:
+        - label: "I have searched the [Issues page](https://github.com/roeyqian/PlainCraftLaunchx/issues) and confirmed my question has not been answered yet."
+          required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: "Question"
+      description: "Describe your question clearly."
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: "Additional Context"
+      description: "Add any relevant details, version info, or screenshots that might help answer your question."
+    validations:
+      required: false

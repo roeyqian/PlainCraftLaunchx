@@ -1,0 +1,58 @@
+name: "Bug Report"
+description: "Report a bug, crash, or launch issue in Plain Craft Launchx"
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: "Checklist"
+      description: "Please review and check each item before submitting."
+      options:
+        - label: "I have searched the [Issues page](https://github.com/roeyqian/PlainCraftLaunchx/issues) and confirmed this issue has not been reported yet."
+          required: true
+        - label: "I confirm I am using the latest version of Plain Craft Launchx (check [Releases](https://github.com/roeyqian/PlainCraftLaunchx/releases))."
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: "PCLX Version"
+      description: "The version or commit hash of Plain Craft Launchx you are using."
+      placeholder: "e.g. 0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "Environment"
+      description: "OS version, architecture, and (if game-related) Minecraft / Mod Loader / Java version."
+      placeholder: "e.g. Windows 11 x64, Minecraft 1.21.4 (Fabric), Java 21"
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: "Describe the bug in detail and what you expected to happen."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to Reproduce"
+      description: "Describe the exact steps needed to reproduce this issue."
+      placeholder: |
+        1. Click ...
+        2. Perform ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Logs & Attachments"
+      description: "Please attach relevant logs (`Settings → Logs → Export log`, or restart and use `Export all logs` if the launcher was closed or crashed), crash reports, or screenshots."
+      placeholder: "Click this text box, then drag and drop log files or screenshots here to upload."
+    validations:
+      required: false

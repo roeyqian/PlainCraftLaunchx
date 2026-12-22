@@ -1,0 +1,38 @@
+name: "Feature Advice"
+description: "Suggest a new feature or an improvement to an existing one"
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: "Checklist"
+      description: "Please review and check each item before submitting."
+      options:
+        - label: "I have searched the [Issues page](https://github.com/roeyqian/PlainCraftLaunchx/issues) and confirmed this suggestion has not been submitted yet."
+          required: true
+        - label: "I confirm this issue focuses on a single, clear feature or improvement."
+          required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: "Describe in detail the feature you would like to add or the improvement you suggest."
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: "Motivation & Use Case"
+      description: "Explain why this feature or improvement is needed and what problem it solves."
+      placeholder: "e.g. I would like this feature to ...; currently I have to ... every time, which is inconvenient."
+    validations:
+      required: false
+  - type: textarea
+    id: additional
+    attributes:
+      label: "Additional Context"
+      description: "Add any references, mockups, screenshots, or additional context here."
+    validations:
+      required: false
