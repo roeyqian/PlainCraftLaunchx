@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+    <!-- Keep platform-specific binaries and NuGet restore files separate as well. -->
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <BaseOutputPath>$(ArtifactsPath)/bin/$(MSBuildProjectName)/$(Platform)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(ArtifactsPath)/obj/$(MSBuildProjectName)/$(Platform)/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

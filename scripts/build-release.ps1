@@ -12,7 +12,7 @@ function Get-Sha256([string] $Path) {
 
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $projectFile = Join-Path $projectRoot 'PCLX.App\PCLX.App.csproj'
-$publishRoot = Join-Path $projectRoot 'PCLX.App\publish\one-click'
+$publishRoot = Join-Path $projectRoot 'artifacts\publish\PCLX.App\one-click'
 $buildId = (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
 $publishDir = Join-Path $publishRoot $buildId
 $logPath = Join-Path $publishDir 'build.log'
@@ -32,7 +32,7 @@ try {
     New-Item -ItemType Directory -Path $publishDir -Force | Out-Null
     Write-Host 'Building Release x64, self-contained single-file EXE...'
     Write-Host "Build log: $logPath"
-    & $sdkExecutable publish $projectFile -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishSingleFile=true "-p:IntermediateOutputPath=obj/one-click/$buildId/" -o $publishDir -v quiet *> $logPath
+    & $sdkExecutable publish $projectFile -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishSingleFile=true "-p:ArtifactsPath=$projectRoot/artifacts/one-click/$buildId" -o $publishDir -v quiet *> $logPath
     if ($LASTEXITCODE -ne 0) {
         Get-Content -LiteralPath $logPath -Tail 30 | Out-Host
         throw "Build failed. See the full log: $logPath"

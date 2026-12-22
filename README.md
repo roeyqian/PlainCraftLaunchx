@@ -79,12 +79,14 @@ dotnet run --project "PCLX.App/PCLX.App.csproj" -c Debug -p:Platform=x64
 
 The application and core target `net10.0-windows` with C# 14. The solution defines `Debug`, `CI`, `Release` and `Beta` configurations, with `AnyCPU`, `x64` and `ARM64` platforms.
 
+Build outputs are centralized by `Directory.Build.props` under the ignored `artifacts/` directory. Binaries use `artifacts/bin/<project>/<platform>/<configuration[_runtime]>/`, and intermediate files and NuGet restore data use `artifacts/obj/<project>/<platform>/`. Default publish output uses `artifacts/publish/<project>/<configuration[_runtime]>/`; an explicit `-o` still overrides it. Old module-local `bin/` and `obj/` folders can be deleted after closing the IDE and stopping builds.
+
 #### Publish
 
-To create a self-contained x64 release in `publish/win-x64/`:
+To create a self-contained x64 release in `artifacts/publish/PCLX.App/release_win-x64/`:
 
 ```powershell
-dotnet publish "PCLX.App/PCLX.App.csproj" -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishSingleFile=true -o "publish/win-x64"
+dotnet publish "PCLX.App/PCLX.App.csproj" -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
 The executable is named `PCLX.App.exe`. For an ARM64 build, use `-p:Platform=ARM64 -r win-arm64` and a separate output directory. Self-contained publishing includes the .NET runtime; it does not include the Java runtime required by Minecraft.
@@ -95,7 +97,7 @@ For the repository's one-click x64 release build:
 .\build.cmd --no-pause
 ```
 
-This wrapper invokes `scripts/build-release.ps1`, keeps the published files and build log under `PCLX.App/publish/one-click/<build-id>/`, and copies the resulting executable to the repository root. If a root executable already exists, the script backs it up under `%USERPROFILE%/.Config/.backup/` before replacing it. Close the running launcher before rebuilding this way.
+This wrapper invokes `scripts/build-release.ps1`, keeps the published files and build log under `artifacts/publish/PCLX.App/one-click/<build-id>/`, isolates each build's binaries and intermediate files under `artifacts/one-click/<build-id>/`, and copies the resulting executable to the repository root. If a root executable already exists, the script backs it up under `%USERPROFILE%/.Config/.backup/` before replacing it. Close the running launcher before rebuilding this way.
 
 #### Online Service Configuration
 
