@@ -328,7 +328,7 @@ namespace PCL
             if (!Uri.TryCreate(args[0], UriKind.Absolute, out var uri) ||
                 (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
-                ModBase.OpenWebsite("https://docs.pclc.cc/ce");
+                ModBase.OpenWebsite("https://github.com/roeyqian/PlainCraftLaunchx#readme");
                 return;
             }
 

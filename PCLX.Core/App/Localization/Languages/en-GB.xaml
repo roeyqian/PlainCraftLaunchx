@@ -3171,10 +3171,10 @@
 
     <!-- Related information -->
     <sys:String x:Key="Setup.Info.Title">Related information</sys:String>
-    <sys:String x:Key="Setup.Info.Upstream">Upstream and copyright</sys:String>
+    <sys:String x:Key="Setup.Info.Upstream">Upstream acknowledgements and copyright</sys:String>
     <sys:String x:Key="Setup.Info.Sponsor">Support the original author</sys:String>
-    <sys:String x:Key="Setup.Info.Version">Version: {0} · Original upstream version: {1}</sys:String>
-    <sys:String x:Key="Setup.Info.Projects">Upstream projects and community</sys:String>
+    <sys:String x:Key="Setup.Info.Version">Version: {0} · Upstream baseline: {1}</sys:String>
+    <sys:String x:Key="Setup.Info.Projects">About this project</sys:String>
     <sys:String x:Key="Setup.Info.LicenseTexts">Full licenses and notices</sys:String>
     <sys:String x:Key="Setup.Info.LicenseDescription">These texts are available offline and can be copied. Project and license links for third-party components are listed below.</sys:String>
     <sys:String x:Key="Setup.Info.Components">Third-party components and copyright</sys:String>
@@ -3185,9 +3185,9 @@
     <sys:String x:Key="Setup.Info.Docs">Upstream documentation</sys:String>
     <sys:String x:Key="Setup.Info.XamlDocs">Custom homepage documentation</sys:String>
     <sys:String x:Key="Setup.Info.Translation">Upstream translation platform</sys:String>
-    <sys:String x:Key="Setup.Info.Feedback">Upstream issue tracker</sys:String>
-    <sys:String x:Key="Setup.Info.Discussions">Upstream discussions</sys:String>
-    <sys:String x:Key="Setup.Info.Downloads">Upstream releases</sys:String>
+    <sys:String x:Key="Setup.Info.Feedback">Issue tracker</sys:String>
+    <sys:String x:Key="Setup.Info.Discussions">Discussions</sys:String>
+    <sys:String x:Key="Setup.Info.Downloads">Releases</sys:String>
     <sys:String x:Key="Setup.Info.Website">Project website</sys:String>
     <sys:String x:Key="Setup.Info.License">License</sys:String>
     <sys:String x:Key="Setup.Info.UpstreamLicense">PCL distribution license and repository usage guide</sys:String>

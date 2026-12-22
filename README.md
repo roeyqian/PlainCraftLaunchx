@@ -17,7 +17,7 @@
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows-0078d0?style=flat-square&logo=windows11&logoColor=white"><br>
   <img alt="Architecture" src="https://img.shields.io/badge/Architecture-x64%20%7C%20ARM64-2ea44f?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/License-See%20notices-8a8a8a?style=flat-square">
-  <img alt="Version 2.15.1" src="https://img.shields.io/badge/Version-2.15.1-6366f1?style=flat-square">
+  <img alt="Version 0.1.0" src="https://img.shields.io/badge/Version-0.1.0-6366f1?style=flat-square">
 </p>
 
 ## Features

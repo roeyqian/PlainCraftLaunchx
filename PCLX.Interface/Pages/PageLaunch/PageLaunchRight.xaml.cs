@@ -105,8 +105,14 @@ public partial class PageLaunchRight : IRefreshable
                     break;
 
                 case 1:
-                    LogWrapper.Info("[Page] 主页预设：回声洞 已被移除");
-                    ModMain.MyMsgBox(Lang.Text("Launch.Homepage.Preset.EchoCave.Removed"));
+                    LogWrapper.Info("[Page] 主页预设：Minecraft 信息流");
+                    Dispatcher.Invoke(() =>
+                    {
+                        if (ModMain.frmHomepageNews is null)
+                            ModMain.frmHomepageNews = new PageHomepageNewsView();
+                        PanCustom.Children.Clear();
+                        PanCustom.Children.Add(ModMain.frmHomepageNews);
+                    });
                     return;
 
                 case 2:
@@ -114,12 +120,6 @@ public partial class PageLaunchRight : IRefreshable
                     url = "https://news.bugjump.net";
                     content = LoadFromNetwork(url);
                     break;
-
-                // case 3:
-                //     LogWrapper.Info("[Page] 主页预设：简单主页");
-                //     url = "https://pclhomeplazaoss.lingyunawa.top:26994/d/Homepages/MFn233/Custom.xaml";
-                //     content = LoadFromNetwork(url);
-                //     break;
 
                 case 3:
                     LogWrapper.Info("[Page] 主页预设：每日整合包推荐");
@@ -139,88 +139,54 @@ public partial class PageLaunchRight : IRefreshable
                     content = LoadFromNetwork(url);
                     break;
 
-                // case 7:
-                //     LogWrapper.Info("[Page] 主页预设：主页市场");
-                //     url = "https://pclhomeplazaoss.lingyunawa.top:26994/d/Homepages/JingHai-Lingyun/Custom.xaml";
-                //     content = LoadFromNetwork(url);
-                //     break;
-
-                // case 8:
-                //     LogWrapper.Info("[Page] 主页预设：更新日志");
-                //     url = "https://pclhomeplazaoss.lingyunawa.top:26994/d/Homepages/Joker2184/UpdateHomepage.xaml";
-                //     content = LoadFromNetwork(url);
-                //     break;
-
                 case 6:
-                    LogWrapper.Info("[Page] 主页预设：PCL 新功能说明书");
-                    url = "https://raw.gitcode.com/WForst-Breeze/WhatsNewPCL/raw/main/Custom.xaml";
-                    content = LoadFromNetwork(url);
-                    break;
-
-                // case 10:
-                //     LogWrapper.Info("[Page] 主页预设：OpenMCIM Dashboard");
-                //     url = "https://files.mcimirror.top/PCL";
-                //     content = LoadFromNetwork(url);
-                //     break;
-
-                case 7:
                     LogWrapper.Info("[Page] 主页预设：杂志主页");
                     url = "https://pclhomeplazaoss.lingyunawa.top:26994/d/Homepages/Ext1nguisher/Custom.xaml";
                     content = LoadFromNetwork(url);
                     break;
 
-                case 8:
-                    LogWrapper.Info("[Page] 主页预设：PCL GitHub 仪表盘");
-                    url = "https://ddf.pcl-community.org/Custom.xaml";
-                    content = LoadFromNetwork(url);
-                    break;
-
-                case 9:
+                case 7:
                     LogWrapper.Info("[Page] 主页预设：Minecraft 更新摘要");
                     url = "https://raw.gitcode.com/ENC_Euphony/PCL-AI-Summary-HomePage/raw/master/Custom.xaml";
                     content = LoadFromNetwork(url);
                     break;
-                
-                case 10:
+
+                case 8:
                     LogWrapper.Info("[Page] 主页预设：今日新闻热点");
                     url = "https://pcl.wyc-w.top/index.xaml";
                     content = LoadFromNetwork(url);
                     break;
-                
-                case 11:
+
+                case 9:
                     LogWrapper.Info("[Page] 主页预设：Minecraft 芝士站");
                     url = "https://www.xxag.top/mkss";
                     content = LoadFromNetwork(url);
                     break;
-                
-                case 12:
+
+                case 10:
                     LogWrapper.Info("[Page] 主页预设：整合包推荐引擎");
                     url = "https://qawsedrftgyhujiko.fun/pcl2/Custom.xaml";
                     content = LoadFromNetwork(url);
                     break;
 
-                case 13:
+                case 11:
                     LogWrapper.Info("[Page] 主页预设：Bangumi 番剧主页");
                     url = "https://bangumi.p.kaphia.qzz.io";
                     content = LoadFromNetwork(url);
                     break;
-                
-                case 14:
-                    LogWrapper.Info("[Page] 主页预设：PCL 公告栏");
-                    url = "https://s3.pysio.online/pcl2-ce/apiv2/pages/announce.xaml";
-                    content = LoadFromNetwork(url);
+
+                default:
+                    LogWrapper.Info($"[Page] 未知的主页预设编号 {preset}，已回退到默认预设");
+                    Config.Preference.Homepage.SelectedPreset = 0;
+                    var fallbackHintText = GetRandomHint();
+                    content = $@"
+    <local:MyCard Title=""{{DynamicResource Launch.Status.Trivia}}"" Margin=""0,0,0,15"">
+        <TextBlock Margin=""25,38,23,15"" FontSize=""13.5"" IsHitTestVisible=""False"" Text=""{fallbackHintText}"" TextWrapping=""Wrap"" Foreground=""{{DynamicResource ColorBrush1}}"" />
+        <local:MyIconButton Height=""22"" Width=""22"" Margin=""9"" VerticalAlignment=""Top"" HorizontalAlignment=""Right"" 
+            EventType=""刷新主页"" EventData=""/""
+            SvgIcon=""lucide/refresh-cw"" />
+    </local:MyCard>";
                     break;
-                
-                case 15:
-                    LogWrapper.Info("[Page] 主页预设：Minecraft 信息流");
-                    Dispatcher.Invoke(() =>
-                    {
-                        if (ModMain.frmHomepageNews is null)
-                            ModMain.frmHomepageNews = new PageHomepageNewsView();
-                        PanCustom.Children.Clear();
-                        PanCustom.Children.Add(ModMain.frmHomepageNews);
-                    });
-                    return;
             }
         }
 

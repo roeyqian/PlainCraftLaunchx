@@ -32,16 +32,15 @@ public partial class PageSetupLauncherInfo
         TextVersion.Text = Lang.Text("Setup.Info.Version", metadata.Version.BaseName, metadata.Version.UpstreamVersion);
 
         PanProjects.Children.Clear();
-        AddLink(PanProjects, "Plain Craft Launcher · " + Lang.Text("Setup.Info.OriginalProject"), "https://github.com/Meloong-Git/PCL");
-        AddLink(PanProjects, "Plain Craft Launcher Community Edition", "https://github.com/PCL-Community/PCL-CE");
-        AddLink(PanProjects, "PCL-Community", "https://github.com/PCL-Community");
-        AddLink(PanProjects, Lang.Text("Setup.Info.LegacyProject"), "https://github.com/PCL-Community/PCL2-CE");
-        AddLink(PanProjects, Lang.Text("Setup.Info.Docs"), "https://docs.pclc.cc/ce");
-        AddLink(PanProjects, Lang.Text("Setup.Info.XamlDocs"), "https://docs.pclc.cc/ce/customization/xaml-format");
-        AddLink(PanProjects, Lang.Text("Setup.Info.Translation"), "https://translate.pclc.cc/projects/pcl-ce/");
-        AddLink(PanProjects, Lang.Text("Setup.Info.Feedback"), "https://github.com/PCL-Community/PCL-CE/issues");
-        AddLink(PanProjects, Lang.Text("Setup.Info.Discussions"), "https://github.com/PCL-Community/PCL-CE/discussions");
-        AddLink(PanProjects, Lang.Text("Setup.Info.Downloads"), "https://github.com/PCL-Community/PCL-CE/releases");
+        AddLink(PanProjects, "Plain Craft Launchx", "https://github.com/roeyqian/PlainCraftLaunchx");
+        AddLink(PanProjects, Lang.Text("Setup.Info.Feedback"), "https://github.com/roeyqian/PlainCraftLaunchx/issues");
+        AddLink(PanProjects, Lang.Text("Setup.Info.Discussions"), "https://github.com/roeyqian/PlainCraftLaunchx/discussions");
+        AddLink(PanProjects, Lang.Text("Setup.Info.Downloads"), "https://github.com/roeyqian/PlainCraftLaunchx/releases");
+
+        PanUpstream.Children.Clear();
+        AddLink(PanUpstream, "Plain Craft Launcher · " + Lang.Text("Setup.Info.OriginalProject"), "https://github.com/Meloong-Git/PCL");
+        AddLink(PanUpstream, "Plain Craft Launcher Community Edition", "https://github.com/PCL-Community/PCL-CE");
+        AddLink(PanUpstream, "PCL-Community", "https://github.com/PCL-Community");
 
         var selected = Math.Max(0, ComboLicense.SelectedIndex);
         ComboLicense.Items.Clear();
@@ -61,14 +60,6 @@ public partial class PageSetupLauncherInfo
             panel.Children.Add(buttons);
             PanComponents.Children.Add(panel);
         }
-
-        PanServices.Children.Clear();
-        AddLink(PanServices, "Pysio", "https://s3.pysio.online/pcl2-ce/");
-        AddLink(PanServices, "Naids", "https://staticassets.naids.com/resources/pclce/");
-        AddLink(PanServices, "GitHub · PCL2_CE_Server", "https://github.com/PCL-Community/PCL2_CE_Server");
-        AddLink(PanServices, "MirrorChyan", "https://mirrorchyan.com/zh/projects?rid=PCL2-CE&source=pcl2ce-gh-release");
-        AddLink(PanServices, Lang.Text("Setup.Info.Homepage"), "https://ddf.pcl-community.org/Custom.xaml");
-        AddLink(PanServices, Lang.Text("Setup.Info.Announcements"), "https://s3.pysio.online/pcl2-ce/apiv2/pages/announce.xaml");
     }
 
     private void ComboLicense_SelectionChanged(object sender, SelectionChangedEventArgs e)

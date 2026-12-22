@@ -9,6 +9,8 @@ public static class AnnouncementService
     {
         if (States.System.AnnounceSolution > 1)
             return;
+        if (!UpdateManager.remoteServer.IsAvailable())
+            return;
 
         var showedAnnounced = States.Hint.ShowedAnnouncements
             .Split("|".ToCharArray(), StringSplitOptions.RemoveEmptyEntries)

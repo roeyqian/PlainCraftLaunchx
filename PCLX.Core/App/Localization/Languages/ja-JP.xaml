@@ -24,10 +24,10 @@
     <sys:String x:Key="Application.EnvironmentWarning.WindowsVersion">- Windows 版本は推奨要件を満たしておらず、少なくともWindows 10 1809が推奨されており、Windowsシステムのアップグレードを検討することをお勧めします</sys:String>
     <!-- Related information -->
     <sys:String x:Key="Setup.Info.Title">関連情報</sys:String>
-    <sys:String x:Key="Setup.Info.Upstream">派生元と著作権</sys:String>
+    <sys:String x:Key="Setup.Info.Upstream">派生元への謝辞と著作権</sys:String>
     <sys:String x:Key="Setup.Info.Sponsor">原作者を支援</sys:String>
-    <sys:String x:Key="Setup.Info.Version">バージョン：{0} · 元の上流バージョン：{1}</sys:String>
-    <sys:String x:Key="Setup.Info.Projects">派生元のプロジェクトとコミュニティ</sys:String>
+    <sys:String x:Key="Setup.Info.Version">バージョン：{0} · 上流ベースライン：{1}</sys:String>
+    <sys:String x:Key="Setup.Info.Projects">このプロジェクトについて</sys:String>
     <sys:String x:Key="Setup.Info.LicenseTexts">ライセンスと声明の全文</sys:String>
     <sys:String x:Key="Setup.Info.LicenseDescription">これらの文書はオフラインで閲覧・コピーできます。サードパーティ製コンポーネントのプロジェクトとライセンスへのリンクは下記にあります。</sys:String>
     <sys:String x:Key="Setup.Info.Components">サードパーティ製コンポーネントと著作権</sys:String>
@@ -38,9 +38,9 @@
     <sys:String x:Key="Setup.Info.Docs">派生元のドキュメント</sys:String>
     <sys:String x:Key="Setup.Info.XamlDocs">カスタムホームページのドキュメント</sys:String>
     <sys:String x:Key="Setup.Info.Translation">派生元の翻訳プラットフォーム</sys:String>
-    <sys:String x:Key="Setup.Info.Feedback">派生元の課題トラッカー</sys:String>
-    <sys:String x:Key="Setup.Info.Discussions">派生元のディスカッション</sys:String>
-    <sys:String x:Key="Setup.Info.Downloads">派生元のリリース</sys:String>
+    <sys:String x:Key="Setup.Info.Feedback">課題トラッカー</sys:String>
+    <sys:String x:Key="Setup.Info.Discussions">ディスカッション</sys:String>
+    <sys:String x:Key="Setup.Info.Downloads">リリース</sys:String>
     <sys:String x:Key="Setup.Info.Website">プロジェクトのサイト</sys:String>
     <sys:String x:Key="Setup.Info.License">ライセンス</sys:String>
     <sys:String x:Key="Setup.Info.UpstreamLicense">PCL 配布ライセンスとリポジトリ利用ガイド</sys:String>

@@ -288,10 +288,10 @@ Ce que vous pouvez essayer
     <sys:String x:Key="Download.Comp.Category.Equipment">Équipement</sys:String>
     <!-- Related information -->
     <sys:String x:Key="Setup.Info.Title">Informations associées</sys:String>
-    <sys:String x:Key="Setup.Info.Upstream">Origines et droits d’auteur</sys:String>
+    <sys:String x:Key="Setup.Info.Upstream">Remerciements en amont et droits d’auteur</sys:String>
     <sys:String x:Key="Setup.Info.Sponsor">Soutenir l’auteur original</sys:String>
-    <sys:String x:Key="Setup.Info.Version">Version : {0} · Version du projet original : {1}</sys:String>
-    <sys:String x:Key="Setup.Info.Projects">Projets et communauté d’origine</sys:String>
+    <sys:String x:Key="Setup.Info.Version">Version : {0} · Base en amont : {1}</sys:String>
+    <sys:String x:Key="Setup.Info.Projects">À propos du projet</sys:String>
     <sys:String x:Key="Setup.Info.LicenseTexts">Licences et mentions complètes</sys:String>
     <sys:String x:Key="Setup.Info.LicenseDescription">Ces textes sont consultables hors ligne et peuvent être copiés. Les liens des projets et licences des composants tiers figurent ci-dessous.</sys:String>
     <sys:String x:Key="Setup.Info.Components">Composants tiers et droits d’auteur</sys:String>
@@ -302,9 +302,9 @@ Ce que vous pouvez essayer
     <sys:String x:Key="Setup.Info.Docs">Documentation du projet amont</sys:String>
     <sys:String x:Key="Setup.Info.XamlDocs">Documentation de la page d’accueil</sys:String>
     <sys:String x:Key="Setup.Info.Translation">Plateforme de traduction amont</sys:String>
-    <sys:String x:Key="Setup.Info.Feedback">Signalement de problèmes en amont</sys:String>
-    <sys:String x:Key="Setup.Info.Discussions">Discussions en amont</sys:String>
-    <sys:String x:Key="Setup.Info.Downloads">Versions du projet amont</sys:String>
+    <sys:String x:Key="Setup.Info.Feedback">Signalement de problèmes</sys:String>
+    <sys:String x:Key="Setup.Info.Discussions">Discussions</sys:String>
+    <sys:String x:Key="Setup.Info.Downloads">Versions</sys:String>
     <sys:String x:Key="Setup.Info.Website">Site du projet</sys:String>
     <sys:String x:Key="Setup.Info.License">Licence</sys:String>
     <sys:String x:Key="Setup.Info.UpstreamLicense">Licence de distribution PCL et guide d’utilisation du dépôt</sys:String>

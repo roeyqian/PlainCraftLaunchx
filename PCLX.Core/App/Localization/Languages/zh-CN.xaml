@@ -3227,10 +3227,10 @@
 
     <!-- Related information -->
     <sys:String x:Key="Setup.Info.Title">相关信息</sys:String>
-    <sys:String x:Key="Setup.Info.Upstream">上游与版权</sys:String>
+    <sys:String x:Key="Setup.Info.Upstream">上游致谢与版权</sys:String>
     <sys:String x:Key="Setup.Info.Sponsor">赞助原版作者</sys:String>
-    <sys:String x:Key="Setup.Info.Version">当前版本：{0} · 原版上游版本：{1}</sys:String>
-    <sys:String x:Key="Setup.Info.Projects">上游项目与社区</sys:String>
+    <sys:String x:Key="Setup.Info.Version">当前版本：{0} · 上游基线版本：{1}</sys:String>
+    <sys:String x:Key="Setup.Info.Projects">关于本项目</sys:String>
     <sys:String x:Key="Setup.Info.LicenseTexts">许可证与声明全文</sys:String>
     <sys:String x:Key="Setup.Info.LicenseDescription">以下文本可离线查看和复制。第三方组件的项目与许可证链接见下方列表。</sys:String>
     <sys:String x:Key="Setup.Info.Components">第三方组件与版权</sys:String>
@@ -3241,9 +3241,9 @@
     <sys:String x:Key="Setup.Info.Docs">上游帮助文档</sys:String>
     <sys:String x:Key="Setup.Info.XamlDocs">自定义主页文档</sys:String>
     <sys:String x:Key="Setup.Info.Translation">上游翻译平台</sys:String>
-    <sys:String x:Key="Setup.Info.Feedback">上游问题反馈</sys:String>
-    <sys:String x:Key="Setup.Info.Discussions">上游讨论区</sys:String>
-    <sys:String x:Key="Setup.Info.Downloads">上游版本下载</sys:String>
+    <sys:String x:Key="Setup.Info.Feedback">问题反馈</sys:String>
+    <sys:String x:Key="Setup.Info.Discussions">讨论区</sys:String>
+    <sys:String x:Key="Setup.Info.Downloads">版本下载</sys:String>
     <sys:String x:Key="Setup.Info.Website">项目主页</sys:String>
     <sys:String x:Key="Setup.Info.License">许可证</sys:String>
     <sys:String x:Key="Setup.Info.UpstreamLicense">PCL 分发有限许可与存储库合理使用指南</sys:String>

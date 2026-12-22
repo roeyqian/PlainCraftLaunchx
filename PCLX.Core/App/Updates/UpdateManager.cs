@@ -18,15 +18,8 @@ namespace PCL;
 public static class UpdateManager
 {
     public static event Action? OnlineInfoRequested;
-    public static UpdatesWrapperModel remoteServer = new(new List<IUpdateSource>
-    {
-        new UpdatesRandomModel(new[]
-        {
-            new UpdatesMinioModel("https://s3.pysio.online/pcl2-ce/", "Pysio"),
-            new UpdatesMinioModel("https://staticassets.naids.com/resources/pclce/", "Naids")
-        }),
-        new UpdatesMinioModel("https://github.com/PCL-Community/PCL2_CE_Server/raw/main/", "GitHub")
-    });
+    // 暂不配置指向 PCL-CE 上游的更新源，避免误更新回上游版本
+    public static UpdatesWrapperModel remoteServer = new(new List<IUpdateSource>());
 
     /// <summary>
     ///     确保 PathTemp 下的 Latest.exe 是最新正式版的 PCL，它会被用于整合包打包。
@@ -36,6 +29,8 @@ public static class UpdateManager
     {
         // 注意：如果要自行实现这个功能，请换用另一个文件路径，以免与官方版本冲突
         var latestPCLPath = Path.Combine(ModBase.pathTemp, "PCL-Latest.exe");
+        if (!remoteServer.IsAvailable())
+            throw new Exception(Lang.Text("Update.Error.UnableToGetUpdate"));
         var target = remoteServer.GetLatestVersion(UpdateChannel.stable,
             SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64);
         if (target is null)

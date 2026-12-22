@@ -12,10 +12,10 @@
 
     <!-- Related information -->
     <sys:String x:Key="Setup.Info.Title">Información relacionada</sys:String>
-    <sys:String x:Key="Setup.Info.Upstream">Origen y derechos de autor</sys:String>
+    <sys:String x:Key="Setup.Info.Upstream">Agradecimientos al proyecto original y derechos de autor</sys:String>
     <sys:String x:Key="Setup.Info.Sponsor">Apoyar al autor original</sys:String>
-    <sys:String x:Key="Setup.Info.Version">Versión: {0} · Versión del proyecto original: {1}</sys:String>
-    <sys:String x:Key="Setup.Info.Projects">Proyectos y comunidad de origen</sys:String>
+    <sys:String x:Key="Setup.Info.Version">Versión: {0} · Versión base original: {1}</sys:String>
+    <sys:String x:Key="Setup.Info.Projects">Acerca de este proyecto</sys:String>
     <sys:String x:Key="Setup.Info.LicenseTexts">Licencias y avisos completos</sys:String>
     <sys:String x:Key="Setup.Info.LicenseDescription">Estos textos se pueden consultar sin conexión y copiar. Los enlaces a los proyectos y licencias de los componentes de terceros aparecen a continuación.</sys:String>
     <sys:String x:Key="Setup.Info.Components">Componentes de terceros y derechos de autor</sys:String>
@@ -26,9 +26,9 @@
     <sys:String x:Key="Setup.Info.Docs">Documentación del proyecto original</sys:String>
     <sys:String x:Key="Setup.Info.XamlDocs">Documentación de la página de inicio</sys:String>
     <sys:String x:Key="Setup.Info.Translation">Plataforma de traducción original</sys:String>
-    <sys:String x:Key="Setup.Info.Feedback">Incidencias del proyecto original</sys:String>
-    <sys:String x:Key="Setup.Info.Discussions">Debates del proyecto original</sys:String>
-    <sys:String x:Key="Setup.Info.Downloads">Versiones del proyecto original</sys:String>
+    <sys:String x:Key="Setup.Info.Feedback">Incidencias</sys:String>
+    <sys:String x:Key="Setup.Info.Discussions">Debates</sys:String>
+    <sys:String x:Key="Setup.Info.Downloads">Versiones</sys:String>
     <sys:String x:Key="Setup.Info.Website">Sitio del proyecto</sys:String>
     <sys:String x:Key="Setup.Info.License">Licencia</sys:String>
     <sys:String x:Key="Setup.Info.UpstreamLicense">Licencia de distribución de PCL y guía de uso del repositorio</sys:String>
