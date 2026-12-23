@@ -49,7 +49,6 @@ public partial class PageSetupLauncherMisc
         CheckSystemDisableHardwareAcceleration.Checked = Config.System.DisableHardwareAcceleration;
         SliderAniFPS.Value = Config.System.AnimationFpsLimit;
         SliderMaxLog.Value = Config.System.MaxGameLog;
-        CheckSystemTelemetry.Checked = Config.System.Telemetry;
 
         // 网络
         TextSystemHttpProxy.Text = Config.Network.HttpProxy.CustomAddress;
@@ -260,14 +259,14 @@ public partial class PageSetupLauncherMisc
             foreach (var path in States.Game.Folders.Split('|'))
             {
                 var realPath = path.Split('>')[1];
-                Delete([Path.Combine(realPath, "PCL.ini")]);
+                Delete([Path.Combine(realPath, "PCLX.ini")]);
 
                 var versionsPath = Path.Combine(realPath, "versions");
                 if (!Directory.Exists(versionsPath)) continue;
                 
                 Delete(
                     Directory.EnumerateDirectories(versionsPath)
-                        .Select(p => Path.Combine(p, "PCL", "config.v1.yml"))
+                        .Select(p => Path.Combine(p, "PCLX", "config.v1.yml"))
                 );
             }
         }

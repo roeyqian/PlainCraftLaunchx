@@ -39,7 +39,7 @@ public sealed class PromoteService : ILifecycleService
     /// </summary>
     public static bool IsCurrentProcessPromoted { get; private set; }
 
-    private static string _GetPromotePipeName(int processId) => $"PCL_PM@{processId}";
+    private static string _GetPromotePipeName(int processId) => $"PCLX_PM@{processId}";
 
     private static readonly Dictionary<string, PromoteOperationFunction> _OperationFunctions = new();
 

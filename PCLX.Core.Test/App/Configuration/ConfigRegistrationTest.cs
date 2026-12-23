@@ -19,7 +19,7 @@ public class ConfigRegistrationTest
     public void CatalogPreservesKeysDefaultsAndStorageSources()
     {
         var items = CreateCatalog();
-        Assert.HasCount(226, items);
+        Assert.HasCount(225, items);
         Assert.HasCount(items.Length, items.Select(item => item.Key).Distinct().ToArray());
         var byKey = items.ToDictionary(item => item.Key);
 
@@ -30,6 +30,8 @@ public class ConfigRegistrationTest
             Assert.AreEqual(source, item.Source, key);
         }
 
+        Assert.IsFalse(byKey.ContainsKey("SystemTelemetry"));
+        Check(byKey, "LaunchArgumentInfo", "PCLX", ConfigSource.Local);
         Check(byKey, "SystemMaxLog", 13, ConfigSource.Shared);
         Check(byKey, "UiAniFPS", 59, ConfigSource.Shared);
         Check(byKey, "FileVersion", 1, ConfigSource.Shared);

@@ -4,7 +4,7 @@ namespace PCLX.Core.Utils.OS;
 
 public static class AumidHelper
 {
-    public const string Aumid = "PlainCraftLaunchx.PCL";
+    public const string Aumid = "PlainCraftLaunchx.PCLX";
     
     public static bool HasAumid()
     {

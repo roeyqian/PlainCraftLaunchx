@@ -30,11 +30,11 @@ public static partial class CompatibilityRuntime
     public static string pathPure { get => field ??= GetPureAsciiDirectory(); set; }
     private static string GetPureAsciiDirectory()
     {
-        if (exePath.IsASCII()) return Path.Combine(exePath, "PCL") + Path.DirectorySeparatorChar;
-        var appdata = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCL") + Path.DirectorySeparatorChar;
+        if (exePath.IsASCII()) return Path.Combine(exePath, "PCLX") + Path.DirectorySeparatorChar;
+        var appdata = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCLX") + Path.DirectorySeparatorChar;
         if (appdata.IsASCII()) return appdata;
         if (pathTemp.IsASCII()) return pathTemp;
-        return Path.Combine(PCLX.Core.Utils.OS.SystemPaths.DriveLetter, "ProgramData", "PCL");
+        return Path.Combine(PCLX.Core.Utils.OS.SystemPaths.DriveLetter, "ProgramData", "PCLX");
     }
     private static int _uuid;
     public static int GetUuid() => Interlocked.Increment(ref _uuid);

@@ -20,7 +20,7 @@ public sealed class ArchitectureTest
         Assert.AreEqual("PCLX.Core", core.GetName().Name);
         Assert.AreEqual("PCLX.Minecraft", game.GetName().Name);
         Assert.AreEqual("PCLX.Interface", view.GetName().Name);
-        Assert.AreEqual("PCLX.App", app.GetName().Name);
+        Assert.AreEqual("Plain Craft Launchx", app.GetName().Name);
         foreach (var (assembly, allowed) in new[] {
                      (core, Array.Empty<string>()),
                      (game, new[] { "PCLX.Core" }),
@@ -28,7 +28,7 @@ public sealed class ArchitectureTest
                      (app, new[] { "PCLX.Core", "PCLX.Minecraft", "PCLX.Interface" }) })
         {
             var references = assembly.GetReferencedAssemblies().Select(reference => reference.Name!)
-                .Where(name => name.StartsWith("PCLX.", StringComparison.Ordinal)).ToArray();
+                .Where(name => name.StartsWith("PCLX.", StringComparison.Ordinal) || name == "Plain Craft Launchx").ToArray();
             CollectionAssert.AreEquivalent(allowed, references, assembly.FullName);
         }
         Assert.AreEqual(core, typeof(PCL.ModLoader).Assembly);

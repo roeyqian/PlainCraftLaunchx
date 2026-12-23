@@ -65,7 +65,7 @@ public static class ModJarInJarCache
     }
 
     /// <summary>
-    ///     注册并切换到某实例的缓存（<paramref name="instancePath" />\PCL\JarInJar.bin）。
+    ///     注册并切换到某实例的缓存（<paramref name="instancePath" />\PCLX\JarInJar.bin）。
     ///     传空表示后续路由不到的读写不走缓存。
     /// </summary>
     public static void UseInstance(string? instancePath)
@@ -83,7 +83,7 @@ public static class ModJarInJarCache
             {
                 store = new _Store
                 {
-                    CachePath = Path.Combine(key, "PCL", "JarInJar.bin")
+                    CachePath = Path.Combine(key, "PCLX", "JarInJar.bin")
                 };
                 _stores[key] = store;
             }

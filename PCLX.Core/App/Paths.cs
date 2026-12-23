@@ -58,21 +58,21 @@ public static class Paths
     static Paths()
     {
 #if DEBUG
-        const string name = "PCL_Debug";
+        const string name = "PCLX_Debug";
 #else
-        const string name = "PCL";
+        const string name = "PCLX";
 #endif
         // fill paths
-        _data = Path.Combine(DefaultDirectory, "PCL");
+        _data = Path.Combine(DefaultDirectory, "PCLX");
         _sharedData = GetSpecialPath(Special.ApplicationData, name);
         _sharedLocalData = GetSpecialPath(Special.LocalApplicationData, name);
         _temp = Path.Combine(Path.GetTempPath(), name);
 #if DEBUG
         // read environment variables
-        EnvironmentInterop.ReadVariable("PCL_PATH", ref _data);
-        EnvironmentInterop.ReadVariable("PCL_PATH_SHARED", ref _sharedData);
-        EnvironmentInterop.ReadVariable("PCL_PATH_LOCAL", ref _sharedLocalData);
-        EnvironmentInterop.ReadVariable("PCL_PATH_TEMP", ref _temp);
+        EnvironmentInterop.ReadVariable("PCLX_PATH", ref _data);
+        EnvironmentInterop.ReadVariable("PCLX_PATH_SHARED", ref _sharedData);
+        EnvironmentInterop.ReadVariable("PCLX_PATH_LOCAL", ref _sharedLocalData);
+        EnvironmentInterop.ReadVariable("PCLX_PATH_TEMP", ref _temp);
 #endif
         // create directories
         Directory.CreateDirectory(_data);

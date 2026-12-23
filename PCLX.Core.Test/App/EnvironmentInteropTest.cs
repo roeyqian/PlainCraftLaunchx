@@ -23,16 +23,32 @@ public class EnvironmentInteropTest
             Assert.AreEqual(value, EnvironmentInterop.GetSecret(key, readEnv: false));
         }
         Assert.AreEqual(stream.Length, stream.Position);
-        var sample = Environment.GetEnvironmentVariable("PCL_TEST_BUILD_SECRET");
-        if (Environment.GetEnvironmentVariable("PCL_WRITE_SECRET") is not null && sample is not null)
+        var sample = Environment.GetEnvironmentVariable("PCLX_TEST_BUILD_SECRET");
+        if (Environment.GetEnvironmentVariable("PCLX_WRITE_SECRET") is not null && sample is not null)
             Assert.AreEqual(sample, EnvironmentInterop.GetSecret("TEST_BUILD_SECRET", readEnv: false));
+    }
+
+    [TestMethod]
+    public void RuntimeFallbackIgnoresUpstreamVariables()
+    {
+        var key = "TEST_" + Guid.NewGuid().ToString("N");
+        var variable = "PCL_" + key;
+        try
+        {
+            Environment.SetEnvironmentVariable(variable, "upstream");
+            Assert.IsNull(EnvironmentInterop.GetSecret(key));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
     }
 
     [TestMethod]
     public void RuntimeFallbackCanBeDisabledAndCachesSuccessfulReads()
     {
         var key = "TEST_" + Guid.NewGuid().ToString("N");
-        var variable = "PCL_" + key;
+        var variable = "PCLX_" + key;
         try
         {
             Environment.SetEnvironmentVariable(variable, "test-value");
@@ -51,7 +67,7 @@ public class EnvironmentInteropTest
     public void DebugOnlyFallbackFollowsTheBuildConfiguration()
     {
         var key = "TEST_" + Guid.NewGuid().ToString("N");
-        var variable = "PCL_" + key;
+        var variable = "PCLX_" + key;
         try
         {
             Environment.SetEnvironmentVariable(variable, "debug-only");

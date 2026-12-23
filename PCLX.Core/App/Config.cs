@@ -22,12 +22,6 @@ public static class Config
         public ConfigItem<bool> DisableHardwareAccelerationConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemDisableHardwareAcceleration"); } = null!;
 
         /// <summary>
-        /// 遥测。
-        /// </summary>
-        public bool Telemetry { get => TelemetryConfig.GetValue(); set => TelemetryConfig.SetValue(value); }
-        public ConfigItem<bool> TelemetryConfig { get => field ??= ConfigService.GetConfigItem<bool>("SystemTelemetry"); } = null!;
-
-        /// <summary>
         /// 实时日志最大行数。
         /// </summary>
         public int MaxGameLog { get => MaxGameLogConfig.GetValue(); set => MaxGameLogConfig.SetValue(value); }
@@ -47,7 +41,6 @@ public static class Config
         {
             Scopes = [
                 DisableHardwareAccelerationConfig,
-                TelemetryConfig,
                 MaxGameLogConfig,
                 AnimationFpsLimitConfig,
                 ProfilesConfig

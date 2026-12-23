@@ -190,8 +190,8 @@ public partial class PageInstanceExport : IRefreshable
             // 始终跳过（大量文件或无用缓存）
             "assets", "versions", "libraries", "structureCacheV1",
             ".fabric", ".git", "avatar-cache", "cosmetic-cache",
-            // PCL 单独处理
-            "PCL",
+            // 排除上游数据，PCLX 实例设置单独打包
+            "PCL", "PCLX",
         };
 
         var coveredPrefixes = new[] { "kubejs", "template" };
@@ -874,7 +874,7 @@ public partial class PageInstanceExport : IRefreshable
                 loader =>
                 {
                     UpdateManager.DownloadLatestPCL(loader);
-                    ModBase.CopyFile(Path.Combine(ModBase.pathTemp, "PCL-Latest.exe"),
+                    ModBase.CopyFile(Path.Combine(ModBase.pathTemp, "PCLX-Latest.exe"),
                         Path.Combine(cacheFolder, "Plain Craft Launchx.exe"));
                 })
             {
@@ -970,7 +970,7 @@ public partial class PageInstanceExport : IRefreshable
 
             loader.Progress = 0.97d;
             // 复制 PCL 实例设置
-            ModBase.CopyDirectory(Path.Combine(mcInstance.PathInstance, "PCL"), Path.Combine(overridesFolder, "PCL"));
+            ModBase.CopyDirectory(Path.Combine(mcInstance.PathInstance, "PCLX"), Path.Combine(overridesFolder, "PCLX"));
             #if RELEASE
                         // 复制 PCL 本体
                         if (includePCL) ModBase.CopyFile(Basics.ExecutablePath, Path.Combine(cacheFolder, Basics.ExecutableName));
@@ -978,18 +978,18 @@ public partial class PageInstanceExport : IRefreshable
             // 复制 PCL 个性化内容
             if (includePCLCustom)
             {
-                if (Directory.Exists(Path.Combine(ModBase.exePath, "PCL", "Pictures")))
-                    ModBase.CopyDirectory(Path.Combine(ModBase.exePath, "PCL", "Pictures"), Path.Combine(cacheFolder, "PCL", "Pictures"));
-                if (Directory.Exists(Path.Combine(ModBase.exePath, "PCL", "Musics")))
-                    ModBase.CopyDirectory(Path.Combine(ModBase.exePath, "PCL", "Musics"), Path.Combine(cacheFolder, "PCL", "Musics"));
-                if (File.Exists(Path.Combine(ModBase.exePath, "PCL", "Custom.xaml")))
-                    ModBase.CopyFile(Path.Combine(ModBase.exePath, "PCL", "Custom.xaml"), Path.Combine(cacheFolder, "PCL", "Custom.xaml"));
-                if (File.Exists(Path.Combine(ModBase.exePath, "PCL", "config.v1.yml")))
-                    ModBase.CopyFile(Path.Combine(ModBase.exePath, "PCL", "config.v1.yml"), Path.Combine(cacheFolder, "PCL", "config.v1.yml"));
-                if (File.Exists(Path.Combine(ModBase.exePath, "PCL", "hints.txt")))
-                    ModBase.CopyFile(Path.Combine(ModBase.exePath, "PCL", "hints.txt"), Path.Combine(cacheFolder, "PCL", "hints.txt"));
-                if (File.Exists(Path.Combine(ModBase.exePath, "PCL", "Logo.png")))
-                    ModBase.CopyFile(Path.Combine(ModBase.exePath, "PCL", "Logo.png"), Path.Combine(cacheFolder, "PCL", "Logo.png"));
+                if (Directory.Exists(Path.Combine(ModBase.exePath, "PCLX", "Pictures")))
+                    ModBase.CopyDirectory(Path.Combine(ModBase.exePath, "PCLX", "Pictures"), Path.Combine(cacheFolder, "PCLX", "Pictures"));
+                if (Directory.Exists(Path.Combine(ModBase.exePath, "PCLX", "Musics")))
+                    ModBase.CopyDirectory(Path.Combine(ModBase.exePath, "PCLX", "Musics"), Path.Combine(cacheFolder, "PCLX", "Musics"));
+                if (File.Exists(Path.Combine(ModBase.exePath, "PCLX", "Custom.xaml")))
+                    ModBase.CopyFile(Path.Combine(ModBase.exePath, "PCLX", "Custom.xaml"), Path.Combine(cacheFolder, "PCLX", "Custom.xaml"));
+                if (File.Exists(Path.Combine(ModBase.exePath, "PCLX", "config.v1.yml")))
+                    ModBase.CopyFile(Path.Combine(ModBase.exePath, "PCLX", "config.v1.yml"), Path.Combine(cacheFolder, "PCLX", "config.v1.yml"));
+                if (File.Exists(Path.Combine(ModBase.exePath, "PCLX", "hints.txt")))
+                    ModBase.CopyFile(Path.Combine(ModBase.exePath, "PCLX", "hints.txt"), Path.Combine(cacheFolder, "PCLX", "hints.txt"));
+                if (File.Exists(Path.Combine(ModBase.exePath, "PCLX", "Logo.png")))
+                    ModBase.CopyFile(Path.Combine(ModBase.exePath, "PCLX", "Logo.png"), Path.Combine(cacheFolder, "PCLX", "Logo.png"));
             }
         })
         {

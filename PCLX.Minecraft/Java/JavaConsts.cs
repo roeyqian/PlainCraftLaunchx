@@ -13,7 +13,7 @@ public class JavaConsts
     public static readonly string[] PossibleKeywords =
     [
         "environment", "env", "runtime", "x86_64", "amd64", "arm64", "x64",
-        "pcl", "hmcl", "baka", "minecraft"
+        "pclx", "pcl", "hmcl", "baka", "minecraft"
     ];
 
     public static readonly string[] AllKeywords = [.. PossibleKeywords, .. MostPossibleKeywords];

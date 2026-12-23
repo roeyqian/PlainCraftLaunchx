@@ -22,13 +22,13 @@ public static class UpdateManager
     public static UpdatesWrapperModel remoteServer = new(new List<IUpdateSource>());
 
     /// <summary>
-    ///     确保 PathTemp 下的 Latest.exe 是最新正式版的 PCL，它会被用于整合包打包。
+    ///     确保临时目录下的 PCLX-Latest.exe 是用于整合包打包的最新正式版。
     ///     如果不是，则下载一个。
     /// </summary>
     public static void DownloadLatestPCL(ModLoader.LoaderBase loaderToSyncProgress = null)
     {
         // 注意：如果要自行实现这个功能，请换用另一个文件路径，以免与官方版本冲突
-        var latestPCLPath = Path.Combine(ModBase.pathTemp, "PCL-Latest.exe");
+        var latestPCLPath = Path.Combine(ModBase.pathTemp, "PCLX-Latest.exe");
         if (!remoteServer.IsAvailable())
             throw new Exception(Lang.Text("Update.Error.UnableToGetUpdate"));
         var target = remoteServer.GetLatestVersion(UpdateChannel.stable,
@@ -37,7 +37,7 @@ public static class UpdateManager
             throw new Exception(Lang.Text("Update.Error.UnableToGetUpdate"));
         if (File.Exists(latestPCLPath) && (ModBase.GetFileSHA256(latestPCLPath) ?? "") == (target.Sha256 ?? ""))
         {
-            ModBase.Log("[System] 最新版 PCL 已存在，跳过下载");
+            ModBase.Log("[System] 最新版 PCLX 已存在，跳过下载");
             return;
         }
 

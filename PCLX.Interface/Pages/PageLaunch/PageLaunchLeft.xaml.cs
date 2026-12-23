@@ -230,7 +230,7 @@ public partial class PageLaunchLeft
         {
             case LaunchButtonAction.Launch:
             {
-                if (File.Exists(ModInstanceList.McMcInstanceSelected.PathInstance + ".pclignore"))
+                if (File.Exists(ModInstanceList.McMcInstanceSelected.PathInstance + ".pclxignore"))
                 {
                     HintService.Hint(Lang.Text("Launch.Home.Instance.InstallingCannotLaunch"), HintType.Error);
                     return;
@@ -374,7 +374,7 @@ public partial class PageLaunchLeft
             return;
         ModInstanceList.McMcInstanceSelected.Load();
         PageInstanceLeft.McInstance = ModInstanceList.McMcInstanceSelected;
-        if (File.Exists(ModInstanceList.McMcInstanceSelected.PathInstance + ".pclignore"))
+        if (File.Exists(ModInstanceList.McMcInstanceSelected.PathInstance + ".pclxignore"))
         {
             HintService.Hint(Lang.Text("Launch.Home.Instance.InstallingCannotSetup"), HintType.Error);
             return;

@@ -210,16 +210,16 @@ public static class ModFolder
             var now = DateTime.Now;
             var resultJson = @"{
     ""profiles"":  {
-        ""PCL"": {
+        ""PCLX"": {
             ""icon"": ""Grass"",
-            ""name"": ""PCL"",
+            ""name"": ""PCLX"",
             ""lastVersionId"": ""latest-release"",
             ""type"": ""latest-release"",
             ""lastUsed"": """ + now.ToString("yyyy'-'MM'-'dd", CultureInfo.InvariantCulture) + "T" +
                              now.ToString("HH':'mm':'ss", CultureInfo.InvariantCulture) + @".0000Z""
         }
     },
-    ""selectedProfile"": ""PCL"",
+    ""selectedProfile"": ""PCLX"",
     ""clientToken"": ""23323323323323323323323323323333""
 }";
             ModBase.WriteFile(Path.Combine(folder, "launcher_profiles.json"), resultJson, encoding: Encoding.GetEncoding("GB18030"));

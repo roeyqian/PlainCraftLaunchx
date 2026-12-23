@@ -10,7 +10,6 @@ using PCLX.Core.Utils;
 using PCLX.Core.Utils.Exts;
 using PCLX.Core.Utils.Compatibility;
 using PCLX.Core.App.Tasks;
-using ModBase = PCLX.Core.Utils.CompatibilityRuntime;
 using System.Net;
 using System.Net.Http;
 using PCLX.Core.App;
@@ -27,7 +26,7 @@ public static class RequestSigning
     }
     
     /// <summary>
-    ///     设置 Headers 的 UA、Referer。
+    ///     设置请求版本、API 密钥和 User-Agent。
     /// </summary>
     internal static void SecretHeadersSign(string url, ref HttpRequestMessage client, bool useBrowserUserAgent = false,
         string customUserAgent = "")
@@ -44,8 +43,8 @@ public static class RequestSigning
         var userAgent = !string.IsNullOrEmpty(customUserAgent)
             ? customUserAgent
             : useBrowserUserAgent
-                ? $"PCL2/{ModBase.upstreamVersion}.{ModBase.versionBranchCode} PCL/{ModBase.versionStandardCode} Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36 Edg/136.0.0.0"
-                : $"PCL2/{ModBase.upstreamVersion}.{ModBase.versionBranchCode} PCL/{ModBase.versionStandardCode}";
+                ? $"PCLX/{Basics.VersionName} Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36 Edg/136.0.0.0"
+                : $"PCLX/{Basics.VersionName}";
         client.Headers.Add("User-Agent", userAgent);
     }
 }

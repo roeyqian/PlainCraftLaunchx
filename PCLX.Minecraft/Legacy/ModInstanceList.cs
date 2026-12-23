@@ -59,7 +59,7 @@ public static class ModInstanceList
 
     /// <summary>
     ///     是否为本次打开 PCL 后第一次加载实例列表。
-    ///     这会清理所有 .pclignore 文件，而非跳过这些对应实例。
+    ///     这会清理所有 .pclxignore 文件，而非跳过这些对应实例。
     /// </summary>
     private static bool _isFirstMcInstanceListLoad = true;
 
@@ -94,7 +94,7 @@ public static class ModInstanceList
             // 如果没有可用实例，清空缓存并跳过后续处理
             if (!folderList.Any())
             {
-                ModBase.WriteIni(Path.Combine(path, "PCL.ini"), "InstanceCache", "");
+                ModBase.WriteIni(Path.Combine(path, "PCLX.ini"), "InstanceCache", "");
                 McMcInstanceSelected = null;
                 States.Game.SelectedInstance = "";
                 ModBase.Log("[Minecraft] 未找到可用 Minecraft 实例");
@@ -107,7 +107,7 @@ public static class ModInstanceList
 
             // 尝试使用缓存
             var useCache = !mcInstanceListForceRefresh &&
-                           CompatibilityUtils.Val(ModBase.ReadIni(Path.Combine(path, "PCL.ini"), "InstanceCache")) ==
+                           CompatibilityUtils.Val(ModBase.ReadIni(Path.Combine(path, "PCLX.ini"), "InstanceCache")) ==
                            folderListCheck;
 
             if (useCache)
@@ -124,7 +124,7 @@ public static class ModInstanceList
             {
                 mcInstanceListForceRefresh = false;
                 ModBase.Log("[Minecraft] 文件夹列表变更或缓存无效，重载所有实例");
-                ModBase.WriteIni(Path.Combine(path, "PCL.ini"), "InstanceCache", folderListCheck.ToString());
+                ModBase.WriteIni(Path.Combine(path, "PCLX.ini"), "InstanceCache", folderListCheck.ToString());
                 mcInstanceList = InitMcInstanceListWithoutCache(path);
             }
 
@@ -134,7 +134,7 @@ public static class ModInstanceList
                 return;
 
             // 尝试读取已储存的选择
-            var savedSelection = ModBase.ReadIni(Path.Combine(path, "PCL.ini"), "Version");
+            var savedSelection = ModBase.ReadIni(Path.Combine(path, "PCLX.ini"), "Version");
             if (!string.IsNullOrEmpty(savedSelection))
                 foreach (var card in mcInstanceList)
                 foreach (var instance in card.Value)
@@ -174,7 +174,7 @@ public static class ModInstanceList
         }
         catch (Exception ex)
         {
-            ModBase.WriteIni(Path.Combine(path, "PCL.ini"), "InstanceCache", ""); // 要求下次重新加载
+            ModBase.WriteIni(Path.Combine(path, "PCLX.ini"), "InstanceCache", ""); // 要求下次重新加载
             ModBase.Log(
                 ex,
                 Lang.Text("Select.Instance.Error.ListLoad"),
@@ -189,28 +189,28 @@ public static class ModInstanceList
         var results = new Dictionary<McInstanceCardType, List<PCL.McInstance>>();
         try
         {
-            var cardCount = int.Parse(ModBase.ReadIni(path + "PCL.ini", "CardCount", (-1).ToString()));
+            var cardCount = int.Parse(ModBase.ReadIni(path + "PCLX.ini", "CardCount", (-1).ToString()));
             if (cardCount == -1)
                 return null;
             for (int i = 0, loopTo = cardCount - 1; i <= loopTo; i++)
             {
                 var cardType =
-                    (McInstanceCardType)int.Parse(ModBase.ReadIni(path + "PCL.ini", "CardKey" + (i + 1),
+                    (McInstanceCardType)int.Parse(ModBase.ReadIni(path + "PCLX.ini", "CardKey" + (i + 1),
                         "0"));
                 var instanceList = new List<PCL.McInstance>();
 
                 // 循环读取实例
-                foreach (var folder in ModBase.ReadIni(path + "PCL.ini", "CardValue" + (i + 1), ":").Split(":"))
+                foreach (var folder in ModBase.ReadIni(path + "PCLX.ini", "CardValue" + (i + 1), ":").Split(":"))
                 {
                     if (string.IsNullOrEmpty(folder))
                         continue;
                     var versionFolder = $@"{path}versions\{folder}\";
-                    if (File.Exists(versionFolder + ".pclignore"))
+                    if (File.Exists(versionFolder + ".pclxignore"))
                     {
                         if (_isFirstMcInstanceListLoad)
                         {
                             ModBase.Log("[Minecraft] 清理残留的忽略项目：" + versionFolder); // #2781
-                            File.Delete(versionFolder + ".pclignore");
+                            File.Delete(versionFolder + ".pclxignore");
                         }
                         else
                         {
@@ -328,7 +328,7 @@ public static class ModInstanceList
                 continue;
             }
 
-            if ((folder.Name == "cache" || folder.Name == "BLClient" || folder.Name == "PCL") &&
+            if ((folder.Name == "cache" || folder.Name == "BLClient" || folder.Name is "PCL" or "PCLX") &&
                 !File.Exists(Path.Combine(folder.FullName, folder.Name + ".json")))
             {
                 ModBase.Log("[Minecraft] 跳过可能不是实例文件夹的项目：" + folder.FullName);
@@ -336,14 +336,14 @@ public static class ModInstanceList
             }
 
             var instanceFolder = folder.FullName + @"\";
-            if (File.Exists(instanceFolder + ".pclignore"))
+            if (File.Exists(instanceFolder + ".pclxignore"))
             {
                 if (_isFirstMcInstanceListLoad)
                 {
                     ModBase.Log("[Minecraft] 清理残留的忽略项目：" + instanceFolder); // #2781
                     try
                     {
-                        File.Delete(instanceFolder + ".pclignore");
+                        File.Delete(instanceFolder + ".pclxignore");
                     }
                     catch (Exception ex)
                     {
@@ -587,15 +587,15 @@ public static class ModInstanceList
 
         #region 保存卡片缓存
 
-        ModBase.WriteIni(path + "PCL.ini", "CardCount", results.Count.ToString());
+        ModBase.WriteIni(path + "PCLX.ini", "CardCount", results.Count.ToString());
         for (int i = 0, loopTo = results.Count - 1; i <= loopTo; i++)
         {
-            ModBase.WriteIni(path + "PCL.ini", "CardKey" + (i + 1),
+            ModBase.WriteIni(path + "PCLX.ini", "CardKey" + (i + 1),
                 ((int)results.Keys.ElementAtOrDefault(i)).ToString());
             var value = "";
             foreach (var Instance in results.Values.ElementAtOrDefault(i))
                 value += Instance.Name + ":";
-            ModBase.WriteIni(path + "PCL.ini", "CardValue" + (i + 1), value);
+            ModBase.WriteIni(path + "PCLX.ini", "CardValue" + (i + 1), value);
         }
 
         #endregion

@@ -2524,7 +2524,7 @@ public static class ModLocalComp
             cache["version"] = localModCacheVersion;
 
             var infoRules = new List<LocalCompInfoRules.Rule>();
-            var infoPath = Path.Combine(ModBase.exePath, "PCL", "info.json");
+            var infoPath = Path.Combine(ModBase.exePath, "PCLX", "info.json");
             try
             {
                 if (File.Exists(infoPath))

@@ -54,7 +54,7 @@ public partial class PageInstanceOverall
         PanBack.ScrollToHome();
 
         // 更新设置
-        ItemDisplayLogoCustom.Tag = @"PCL\Logo.png";
+        ItemDisplayLogoCustom.Tag = @"PCLX\Logo.png";
         Reload();
 
         // 非重复加载部分
@@ -91,8 +91,8 @@ public partial class PageInstanceOverall
         if (logoCustom)
             foreach (MyComboBoxItem Selection in ComboDisplayLogo.Items)
                 if (Equals(Selection.Tag, logo) ||
-                    (Equals(Selection.Tag, @"PCL\Logo.png") &&
-                     logo.EndsWith(@"PCL\Logo.png")))
+                    (Equals(Selection.Tag, @"PCLX\Logo.png") &&
+                     logo.EndsWith(@"PCLX\Logo.png")))
                 {
                     ComboDisplayLogo.SelectedItem = Selection;
                     break;
@@ -242,7 +242,7 @@ public partial class PageInstanceOverall
                 PageInstanceLeft.McInstance.displayType = (McInstanceCardType)States.Instance.CardType[PageInstanceLeft.McInstance.PathInstance];
                 ModMain.frmInstanceLeft.RefreshModDisabled();
 
-                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCL.ini", "InstanceCache", ""); // 要求刷新缓存
+                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCLX.ini", "InstanceCache", ""); // 要求刷新缓存
                 ModLoader.LoaderFolderRun(ModInstanceList.mcInstanceListLoader, ModFolder.mcFolderSelected,
                     ModLoader.LoaderFolderRunType.ForceRun, 1, @"versions\");
             }
@@ -276,7 +276,7 @@ public partial class PageInstanceOverall
 
                 States.Instance.CardType[PageInstanceLeft.McInstance.PathInstance] =
                     (int)McInstanceCardType.Hidden;
-                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCL.ini", "InstanceCache", ""); // 要求刷新缓存
+                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCLX.ini", "InstanceCache", ""); // 要求刷新缓存
                 ModLoader.LoaderFolderRun(ModInstanceList.mcInstanceListLoader, ModFolder.mcFolderSelected,
                     ModLoader.LoaderFolderRunType.ForceRun, 1, @"versions\");
             }
@@ -383,8 +383,8 @@ public partial class PageInstanceOverall
             }
 
             // 更改已选中的实例
-            if ((ModBase.ReadIni(ModFolder.mcFolderSelected + "PCL.ini", "Version") ?? "") == (oldName ?? ""))
-                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCL.ini", "Version", newName);
+            if ((ModBase.ReadIni(ModFolder.mcFolderSelected + "PCLX.ini", "Version") ?? "") == (oldName ?? ""))
+                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCLX.ini", "Version", newName);
             // 写入实例 Json，并删除旧的 Json
             try
             {
@@ -403,7 +403,7 @@ public partial class PageInstanceOverall
             PageInstanceLeft.McInstance = new McInstance(newName).Load();
             if (ModInstanceList.McMcInstanceSelected is not null &&
                 ModInstanceList.McMcInstanceSelected.Equals(PageInstanceLeft.McInstance))
-                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCL.ini", "Version", newName);
+                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCLX.ini", "Version", newName);
             Reload();
             ModLoader.LoaderFolderRun(ModInstanceList.mcInstanceListLoader, ModFolder.mcFolderSelected,
                 ModLoader.LoaderFolderRunType.ForceRun, 1, @"versions\");
@@ -435,11 +435,11 @@ public partial class PageInstanceOverall
                     return;
                 }
 
-                ModBase.CopyFile(fileName, PageInstanceLeft.McInstance.PathInstance + @"PCL\Logo.png");
+                ModBase.CopyFile(fileName, PageInstanceLeft.McInstance.PathInstance + @"PCLX\Logo.png");
             }
             else
             {
-                File.Delete(PageInstanceLeft.McInstance.PathInstance + @"PCL\Logo.png");
+                File.Delete(PageInstanceLeft.McInstance.PathInstance + @"PCLX\Logo.png");
             }
         }
         catch (Exception ex)
@@ -458,7 +458,7 @@ public partial class PageInstanceOverall
             States.Instance.LogoPath[PageInstanceLeft.McInstance.PathInstance] = newLogo;
             States.Instance.IsLogoCustom[PageInstanceLeft.McInstance.PathInstance] = !string.IsNullOrEmpty(newLogo);
             // 刷新显示
-            ModBase.WriteIni(ModFolder.mcFolderSelected + "PCL.ini", "InstanceCache", ""); // 要求刷新缓存
+            ModBase.WriteIni(ModFolder.mcFolderSelected + "PCLX.ini", "InstanceCache", ""); // 要求刷新缓存
             PageInstanceLeft.McInstance = new McInstance(PageInstanceLeft.McInstance.Name).Load();
             Reload();
             ModLoader.LoaderFolderRun(ModInstanceList.mcInstanceListLoader, ModFolder.mcFolderSelected,

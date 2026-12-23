@@ -25,7 +25,7 @@ public static partial class CompatibilityRuntime
     public static void IniClearCache(string fileName)
     {
         if (!fileName.Contains(@":\"))
-            fileName = $@"{exePath}PCL\{fileName}.ini";
+            fileName = $@"{exePath}PCLX\{fileName}.ini";
         if (iniCache.ContainsKey(fileName))
             iniCache.Remove(fileName, out _);
     }
@@ -41,7 +41,7 @@ public static partial class CompatibilityRuntime
         {
             // 还原文件路径
             if (!fileName.Contains(@":\"))
-                fileName = $@"{exePath}PCL\{fileName}.ini";
+                fileName = $@"{exePath}PCLX\{fileName}.ini";
             // 检索缓存
             if (iniCache.ContainsKey(fileName))
                 return iniCache[fileName];
@@ -147,7 +147,7 @@ public static partial class CompatibilityRuntime
                 }
 
                 if (!fileName.Contains(@":\"))
-                    fileName = $@"{exePath}PCL\{fileName}.ini";
+                    fileName = $@"{exePath}PCLX\{fileName}.ini";
                 WriteFile(fileName, fileContent.ToString());
             }
         }

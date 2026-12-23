@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace PCL;
 
-/// <summary>启动器目录下 PCL/info.json 中的资源项目关联规则。</summary>
+/// <summary>启动器目录下 PCLX/info.json 中的资源项目关联规则。</summary>
 internal static class LocalCompInfoRules
 {
     internal sealed record Rule(string Keyword, string Url);

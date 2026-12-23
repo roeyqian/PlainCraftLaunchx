@@ -56,7 +56,7 @@ The dependency direction is `App ? Interface + Minecraft + Core`, `Interface ? M
 
 Configuration keys, defaults and storage sources are registered in `PCLX.Core/App/Configuration/ConfigService.Registration.cs`; keep these entries in sync with accessors and group scopes in `Config.cs` and `States.cs`. Register configuration observers in `_InitializeObservers`. Lifecycle services implement `ILifecycleService` explicitly. Core services are listed in `PCLX.Core/App/IoC/LifecycleServiceTypes.cs`; application, game and interface services are composed in `PCLX.App/ServiceComposition.cs`, then ordered by lifecycle state and descending priority. Register RPC functions with `RpcService.AddFunction` and elevated operations with `PromoteService.AddOperationFunction`.
 
-`PCLX.Core/Build/BuildSecrets.targets` embeds build-time `PCL_*` environment variables as a binary resource when `PCL_WRITE_SECRET` exists. The resource is refreshed when those variables change; it contains no values when the flag is absent. Existing release scripts and CI environment variables continue to work.
+`PCLX.Core/Build/BuildSecrets.targets` embeds build-time `PCLX_*` environment variables as a binary resource when `PCLX_WRITE_SECRET` exists. The resource is refreshed when those variables change; it contains no values when the flag is absent. External build scripts must use the `PCLX_` prefix.
 
 ## Getting Started
 
@@ -89,7 +89,7 @@ To create a self-contained x64 release in `artifacts/publish/PCLX.App/release_wi
 dotnet publish "PCLX.App/PCLX.App.csproj" -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
-The executable is named `PCLX.App.exe`. For an ARM64 build, use `-p:Platform=ARM64 -r win-arm64` and a separate output directory. Self-contained publishing includes the .NET runtime; it does not include the Java runtime required by Minecraft.
+The executable is named `Plain Craft Launchx.exe`. For an ARM64 build, use `-p:Platform=ARM64 -r win-arm64` and a separate output directory. Self-contained publishing includes the .NET runtime; it does not include the Java runtime required by Minecraft.
 
 For the repository's one-click x64 release build:
 
@@ -105,11 +105,10 @@ The build target supports build-time service settings through environment variab
 
 | Variable | Purpose |
 | --- | --- |
-| `PCL_WRITE_SECRET` | Set to `1` to embed service settings during compilation |
-| `PCL_MS_CLIENT_ID` | Microsoft OAuth application client ID |
-| `PCL_CURSEFORGE_API_KEY` | CurseForge API access |
-| `PCL_SENTRY_DSN` | Sentry diagnostics integration |
-| `PCL_GITHUB_SHA` | Build revision metadata |
+| `PCLX_WRITE_SECRET` | Set to `1` to embed service settings during compilation |
+| `PCLX_MS_CLIENT_ID` | Microsoft OAuth application client ID |
+| `PCLX_CURSEFORGE_API_KEY` | CurseForge API access |
+| `PCLX_GITHUB_SHA` | Build revision metadata |
 
 The CI workflow supplies these values through its environment. The local `build.cmd` wrapper supplies a Microsoft client ID and enables embedding; configure other integrations as needed for your own build.
 

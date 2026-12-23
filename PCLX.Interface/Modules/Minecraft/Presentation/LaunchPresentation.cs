@@ -169,7 +169,7 @@ public static class LaunchPresentation
                         [
                             version.PathInstance + version.Name + ".json",
                             LogWrapper.CurrentLogger.CurrentLogFiles.Last(),
-                            ModBase.exePath + @"PCL\LatestLaunch.bat"
+                            ModBase.exePath + @"PCLX\LatestLaunch.bat"
                         ]);
                 }
                 catch (Exception ex)

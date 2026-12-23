@@ -17,14 +17,11 @@ public static class ServiceComposition
             typeof(PCLX.App.Services.PromoteService),
             typeof(PCLX.App.Services.SingleInstanceService),
             typeof(PCLX.App.Services.RpcService),
-            typeof(PCLX.App.Services.TelemetryService),
 
             typeof(PCLX.Minecraft.JavaService),
             typeof(PCLX.Minecraft.Profile.ProfileService),
             typeof(PCLX.Interface.UI.Animation.Core.AnimationService),
             typeof(PCLX.Interface.UI.Theme.ThemeService));
-        PCLX.Core.Logging.LogService.ExceptionReported -= PCLX.App.Services.TelemetryService.ReportException;
-        PCLX.Core.Logging.LogService.ExceptionReported += PCLX.App.Services.TelemetryService.ReportException;
         PCLX.Minecraft.GameWorkspace.InstanceIconRoot = "pack://application:,,,/PCLX.Interface;component/Images/";
         FileDialogRequests.SaveFile = PCLX.Interface.UI.SystemDialogs.SelectSaveFile;
     }

@@ -174,7 +174,7 @@ public sealed partial class ConfigService : ILifecycleService
                     {
                         ArgumentNullException.ThrowIfNull(argument);
                         var dir = Path.GetFullPath(argument.ToString()!);
-                        var configPath = Path.Combine(dir, "PCL", "config.v1.yml");
+                        var configPath = Path.Combine(dir, "PCLX", "config.v1.yml");
                         var fileProvider = new YamlFileProvider(configPath);
                         var storage = new FileConfigStorage(fileProvider);
                         return storage;

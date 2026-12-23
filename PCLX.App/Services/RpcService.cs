@@ -40,7 +40,7 @@ public sealed class RpcService : ILifecycleService
         if (_pipe is not null) await _pipe.DisposeAsync();
     }
 
-    public const string PipePrefix = "PCL_RPC";
+    public const string PipePrefix = "PCLX_RPC";
 
     private static readonly string _EchoPipeName = $"{PipePrefix}@{Basics.CurrentProcess.Id}";
     private static readonly string[] _RequestTypeArray = ["GET", "SET", "REQ"];

@@ -107,7 +107,7 @@ public static class ModBase
     /// <summary>
     ///     AppData 中的 PCL 文件夹路径，以 \ 结尾。
     /// </summary>
-    public static string pathAppdata = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCL") + @"\";
+    public static string pathAppdata = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCLX") + @"\";
 
     #endregion
 
@@ -1297,13 +1297,13 @@ public static class ModBase
 
     private static string GetPureASCIIDir()
     {
-        if (exePath.IsASCII()) return exePath + @"PCL\";
+        if (exePath.IsASCII()) return exePath + @"PCLX\";
 
         if (pathAppdata.IsASCII()) return pathAppdata;
 
         if (pathTemp.IsASCII()) return pathTemp;
 
-        return Path.Combine(SystemPaths.DriveLetter, "ProgramData", "PCL");
+        return Path.Combine(SystemPaths.DriveLetter, "ProgramData", "PCLX");
     }
 
     /// <summary>

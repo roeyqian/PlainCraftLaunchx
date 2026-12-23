@@ -44,7 +44,7 @@ public class CacheService : ICacheService, IAsyncDisposable
     {
         _options = new CacheOptions
         {
-            DatabasePath = Path.Combine(Paths.Temp, "Cache", "pcl_cache.db"),
+            DatabasePath = Path.Combine(Paths.Temp, "Cache", "pclx_cache.db"),
             FileCacheRoot = Path.Combine(Paths.Temp, "Cache", "files")
         };
 

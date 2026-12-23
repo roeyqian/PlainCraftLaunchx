@@ -24,7 +24,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <ApplicationIcon>..\PCLX.Interface\Images\icon.ico</ApplicationIcon>
-        <AssemblyName>PCLX.App</AssemblyName>
+        <AssemblyName>Plain Craft Launchx</AssemblyName>
         <AssemblyTitle>Plain Craft Launchx</AssemblyTitle>
         <Description>Minecraft 启动器 (作者: 龙腾猫跃; 经社区二次开发版本)</Description>
         <Product>Plain Craft Launchx</Product>
@@ -63,9 +63,6 @@
         <DefineConstants>BETA</DefineConstants>
     </PropertyGroup>
 
-    <ItemGroup>
-        <PackageReference Include="Sentry" Version="6.6.0" />
-    </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\PCLX.Core\PCLX.Core.csproj" />
         <ProjectReference Include="..\PCLX.Interface\PCLX.Interface.csproj" />

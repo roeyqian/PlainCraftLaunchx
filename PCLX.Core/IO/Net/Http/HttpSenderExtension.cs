@@ -23,12 +23,8 @@ public static class HttpSenderExtension
             using var request = requestMessage;
             httpClient ??= NetworkService.GetClient();
 
-            if(addMetedata)
-            {
-                request
-                    .WithHeader("User-Agent", $"PCL/{Basics.VersionName}")
-                    .WithHeader("Referer", $"https://{Basics.VersionCode}.ce.open.pcl2.server/");
-            }
+            if (addMetedata && request.Headers.UserAgent.Count == 0)
+                request.WithHeader("User-Agent", $"PCLX/{Basics.VersionName}");
 
             var requestId = Guid.NewGuid().ToString();
             if (enableLogging)

@@ -1718,11 +1718,11 @@ public static partial class GameInstaller
                 if (Config.Download.AutoSelectInstance)
                 {
                     var versionName = loader.name;
-                    ModBase.WriteIni(ModFolder.mcFolderSelected + "PCL.ini", "Version",
+                    ModBase.WriteIni(ModFolder.mcFolderSelected + "PCLX.ini", "Version",
                         versionName.Remove(versionName.Length - 3, 3));
                 }
 
-                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCL.ini", "InstanceCache",
+                ModBase.WriteIni(ModFolder.mcFolderSelected + "PCLX.ini", "InstanceCache",
                     ""); // 清空缓存（合并安装会先生成文件夹，这会在刷新时误判为可以使用缓存）
                 ModBase.DeleteDirectory($"{combo.input}PCLInstallBackups\\");
                 HintWrapper.Show($"{loader.name}{Lang.Text("Common.Status.Success")}",
@@ -1754,7 +1754,7 @@ public static partial class GameInstaller
             ModBase.CopyDirectory(
                 $"{combo.input}PCLInstallBackups\\",
                 (string)combo.input);
-            File.Delete($"{combo.input}.pclignore");
+            File.Delete($"{combo.input}.pclxignore");
             ModBase.DeleteDirectory(
                 $"{combo.input}PCLInstallBackups\\");
         }
@@ -1900,7 +1900,7 @@ public static partial class GameInstaller
         var loaderList = new List<ModLoader.LoaderBase>();
         // 添加忽略标识
         loaderList.Add(new ModLoader.LoaderTask<int, int>(Lang.Text("Minecraft.Download.Stage.AddIgnoreFlag"),
-                _ => ModBase.WriteFile(Path.Combine(instanceFolder, ".pclignore"), "用于临时地在 PCL 的实例列表中屏蔽此实例。"))
+                _ => ModBase.WriteFile(Path.Combine(instanceFolder, ".pclxignore"), "用于临时地在 PCL 的实例列表中屏蔽此实例。"))
             { show = false, block = false });
         // Fabric API
         if (request.fabricApi is not null)
@@ -2132,7 +2132,7 @@ public static partial class GameInstaller
 
         // 删除忽略标识
         loaderList.Add(new ModLoader.LoaderTask<int, int>(Lang.Text("Minecraft.Download.Stage.DeleteIgnoreFlag"),
-                _ => File.Delete(Path.Combine(instanceFolder, ".pclignore")))
+                _ => File.Delete(Path.Combine(instanceFolder, ".pclxignore")))
             { show = false });
         // 总加载器
         return loaderList;

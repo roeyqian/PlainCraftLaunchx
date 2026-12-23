@@ -16,7 +16,8 @@ $publishRoot = Join-Path $projectRoot 'artifacts\publish\PCLX.App\one-click'
 $buildId = (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
 $publishDir = Join-Path $publishRoot $buildId
 $logPath = Join-Path $publishDir 'build.log'
-$targetExe = Join-Path $projectRoot 'PCLX.App.exe'
+$exeName = 'Plain Craft Launchx.exe'
+$targetExe = Join-Path $projectRoot $exeName
 $backupExe = $null
 
 Push-Location -LiteralPath $projectRoot
@@ -38,7 +39,7 @@ try {
         throw "Build failed. See the full log: $logPath"
     }
 
-    $publishedExe = Join-Path $publishDir 'PCLX.App.exe'
+    $publishedExe = Join-Path $publishDir $exeName
     if (-not (Test-Path -LiteralPath $publishedExe -PathType Leaf)) {
         throw 'Publish succeeded but the EXE is missing.'
     }
@@ -54,7 +55,7 @@ try {
         $oldHash = Get-Sha256 $targetExe
         $backupDir = Join-Path $env:USERPROFILE ('.Config\.backup\PCL-build-' + $buildId)
         New-Item -ItemType Directory -Path $backupDir | Out-Null
-        $backupExe = Join-Path $backupDir 'PCLX.App.exe'
+        $backupExe = Join-Path $backupDir $exeName
         Copy-Item -LiteralPath $targetExe -Destination $backupExe
         if ((Get-Sha256 $backupExe) -ne $oldHash) {
             throw 'Backup verification failed. The target has not been replaced.'

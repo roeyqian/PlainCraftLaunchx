@@ -16,7 +16,7 @@ public class EncryptHelperKeyTest
     [TestInitialize]
     public void Setup()
     {
-        _tempDir = Path.Combine(Path.GetTempPath(), "PCL_KeyTest_" + Guid.NewGuid().ToString("N"));
+        _tempDir = Path.Combine(Path.GetTempPath(), "PCLX_KeyTest_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_tempDir);
         EncryptHelper.OverrideKeyFile(Path.Combine(_tempDir, "UserKey.bin"));
         EncryptHelper.ResetKeyCache();

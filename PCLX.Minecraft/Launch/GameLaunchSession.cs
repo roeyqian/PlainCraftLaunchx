@@ -519,7 +519,7 @@ public sealed class GameLaunchSession
         gameArguments.Add("${natives_directory}", ModBase.ShortenPath(GetNativesFolder()));
         gameArguments.Add("${library_directory}", ModBase.ShortenPath(ModFolder.mcFolderSelected + "libraries"));
         gameArguments.Add("${libraries_directory}", ModBase.ShortenPath(ModFolder.mcFolderSelected + "libraries"));
-        gameArguments.Add("${launcher_name}", "PCL");
+        gameArguments.Add("${launcher_name}", "PCLX");
         gameArguments.Add("${launcher_version}", Basics.VersionCode.ToString());
         gameArguments.Add("${version_name}", instance.Name);
         var argumentInfo = Config.Instance.TypeInfo[ModInstanceList.McMcInstanceSelected?.PathInstance];
@@ -737,10 +737,10 @@ public sealed class GameLaunchSession
         var result = Path.Combine(ModInstanceList.McMcInstanceSelected.PathInstance, ModInstanceList.McMcInstanceSelected.Name + "-natives");
         if (SystemInfo.IsGBKEncoding || result.IsASCII())
             return result;
-        result = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ".minecraft", "bin", "natives");
+        result = Path.Combine(Paths.SharedLocalData, "natives");
         if (result.IsASCII())
             return result;
-        return Path.Combine(SystemPaths.DriveLetter, "ProgramData", "PCL", "natives");
+        return Path.Combine(SystemPaths.DriveLetter, "ProgramData", "PCLX", "natives");
     }
 
     public void McLaunchRun(ModLoader.LoaderTask<int, Process> loader)

@@ -219,7 +219,7 @@ public partial class FormMain
 
 #if DEBUG || DEBUGCI
 
-                if (Environment.GetEnvironmentVariable("PCL_DISABLE_DEBUG_HINT") is null)
+                if (Environment.GetEnvironmentVariable("PCLX_DISABLE_DEBUG_HINT") is null)
                 {
 
 #if DEBUG
@@ -980,11 +980,11 @@ public partial class FormMain
             if (extension == "xaml")
             {
                 ModBase.Log("[System] 文件后缀为 XAML，作为主页加载");
-                if (File.Exists(ModBase.exePath + @"PCL\Custom.xaml"))
+                if (File.Exists(ModBase.exePath + @"PCLX\Custom.xaml"))
                     if (ModMain.MyMsgBox(Lang.Text("Main.FileDrag.HomepageExists"), Lang.Text("Main.FileDrag.OverwriteTitle"), Lang.Text("Common.Action.Overwrite"), Lang.Text("Common.Action.Cancel")) == 2)
                         return;
 
-                ModBase.CopyFile(filePath, ModBase.exePath + @"PCL\Custom.xaml");
+                ModBase.CopyFile(filePath, ModBase.exePath + @"PCLX\Custom.xaml");
                 ModBase.RunInUi(() =>
                 {
                     Config.Preference.Homepage.Type = 1;
