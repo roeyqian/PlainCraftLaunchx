@@ -53,7 +53,7 @@ try {
         }
         $existingBytes = $null
         $oldHash = Get-Sha256 $targetExe
-        $backupDir = Join-Path $env:USERPROFILE ('.Config\.backup\PCL-build-' + $buildId)
+        $backupDir = Join-Path $env:USERPROFILE ('.Config\.backup\PCLX-build-' + $buildId)
         New-Item -ItemType Directory -Path $backupDir | Out-Null
         $backupExe = Join-Path $backupDir $exeName
         Copy-Item -LiteralPath $targetExe -Destination $backupExe

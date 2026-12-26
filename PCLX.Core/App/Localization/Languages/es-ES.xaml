@@ -38,5 +38,5 @@
     <sys:String x:Key="Setup.Info.Apache">Apache License 2.0</sys:String>
     <sys:String x:Key="Setup.Info.OriginalAuthor">Autor original: LTCat (龙腾猫跃)&#xA;Copyright © 龙腾猫跃 2016. All Rights Reserved.&#xA;版权所有 © 成都瓜皮龙科技有限公司。</sys:String>
     <sys:String x:Key="Setup.Info.Community">Proyecto comunitario de origen: PCL-Community&#xA;Copyright © PCL Community 2025</sys:String>
-    <sys:String x:Key="Setup.Info.Provenance">Plain Craft Launchx (PCL) es un lanzador de Minecraft: Java Edition modificado de forma independiente a partir de Plain Craft Launcher Community Edition. No está afiliado al autor original ni al equipo del proyecto de origen. Para obtener ayuda, contacte con el proveedor de esta versión modificada.</sys:String>
+    <sys:String x:Key="Setup.Info.Provenance">Plain Craft Launchx (PCLX) es un lanzador de Minecraft: Java Edition modificado de forma independiente a partir de Plain Craft Launcher Community Edition. No está afiliado al autor original ni al equipo del proyecto de origen. Para obtener ayuda, contacte con el proveedor de esta versión modificada.</sys:String>
 </ResourceDictionary>
